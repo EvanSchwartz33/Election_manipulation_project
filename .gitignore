@@ -1,0 +1,22 @@
+# Generated datasets
+elections.json
+elections_with_ballot_utilities.json
+train.json
+test.json
+
+# Trained model weights
+*.pt
+*.pth
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

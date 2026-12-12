@@ -1,0 +1,3268 @@
+{
+  "n_candidates": 15,
+  "train_examples": 900,
+  "validation_examples": 100,
+  "seed": 42,
+  "learning_rate": 0.001,
+  "batch_size": 64,
+  "epochs": 50,
+  "target_source": "external",
+  "models": [
+    {
+      "width": 16,
+      "parameters": 8759,
+      "best_epoch": 48,
+      "checkpoint": "models\\c15_w16.pt",
+      "validation": {
+        "mse": 0.3276194625686813,
+        "mae": 0.473147214114011,
+        "realized_regret": 0.2610681629180908,
+        "realized_optimal_agreement": 0.48,
+        "examples": 100
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_mse": 0.9036678186390135,
+          "mse": 1.040727034684066,
+          "mae": 0.7582080400068681,
+          "realized_regret": 0.2660387897491455,
+          "realized_optimal_agreement": 0.45,
+          "examples": 100
+        },
+        {
+          "epoch": 2,
+          "train_mse": 0.8685477072662777,
+          "mse": 0.9940502661401099,
+          "mae": 0.7379646720467034,
+          "realized_regret": 0.27362388610839844,
+          "realized_optimal_agreement": 0.45,
+          "examples": 100
+        },
+        {
+          "epoch": 3,
+          "train_mse": 0.820590444140964,
+          "mse": 0.9222949862637363,
+          "mae": 0.7101073574862637,
+          "realized_regret": 0.20904532432556153,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 4,
+          "train_mse": 0.7443890029854244,
+          "mse": 0.7982789749313187,
+          "mae": 0.6716278116414836,
+          "realized_regret": 0.2547147560119629,
+          "realized_optimal_agreement": 0.46,
+          "examples": 100
+        },
+        {
+          "epoch": 5,
+          "train_mse": 0.6312195883856879,
+          "mse": 0.6407635430975275,
+          "mae": 0.6380433765453297,
+          "realized_regret": 0.2667432975769043,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 6,
+          "train_mse": 0.539080658223894,
+          "mse": 0.5448246694711538,
+          "mae": 0.6255632082760989,
+          "realized_regret": 0.25534441471099856,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 7,
+          "train_mse": 0.4917983259095086,
+          "mse": 0.5157389466002748,
+          "mae": 0.6118591389079671,
+          "realized_regret": 0.25534441471099856,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 8,
+          "train_mse": 0.4714976441860199,
+          "mse": 0.5005909168956044,
+          "mae": 0.6081501116071428,
+          "realized_regret": 0.22509202480316162,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 9,
+          "train_mse": 0.46315527889463637,
+          "mse": 0.4924059495192308,
+          "mae": 0.6060626717032968,
+          "realized_regret": 0.2751549768447876,
+          "realized_optimal_agreement": 0.45,
+          "examples": 100
+        },
+        {
+          "epoch": 10,
+          "train_mse": 0.45893248716990154,
+          "mse": 0.4911084520947802,
+          "mae": 0.6038779189560439,
+          "realized_regret": 0.2974704742431641,
+          "realized_optimal_agreement": 0.46,
+          "examples": 100
+        },
+        {
+          "epoch": 11,
+          "train_mse": 0.4573677814006805,
+          "mse": 0.48516092891483514,
+          "mae": 0.6057771291208791,
+          "realized_regret": 0.30564977645874025,
+          "realized_optimal_agreement": 0.44,
+          "examples": 100
+        },
+        {
+          "epoch": 12,
+          "train_mse": 0.45688725603951347,
+          "mse": 0.49555906593406596,
+          "mae": 0.5995692178914835,
+          "realized_regret": 0.28087084770202636,
+          "realized_optimal_agreement": 0.47,
+          "examples": 100
+        },
+        {
+          "epoch": 13,
+          "train_mse": 0.45403611885176764,
+          "mse": 0.48183059323489014,
+          "mae": 0.6045185010302198,
+          "realized_regret": 0.2699734354019165,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 14,
+          "train_mse": 0.4531277992328008,
+          "mse": 0.491702631353022,
+          "mae": 0.5988010817307692,
+          "realized_regret": 0.2551539421081543,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 15,
+          "train_mse": 0.45111612498760223,
+          "mse": 0.48468494591346156,
+          "mae": 0.6004484246222528,
+          "realized_regret": 0.264698486328125,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 16,
+          "train_mse": 0.4487834800614251,
+          "mse": 0.4854392814217033,
+          "mae": 0.5980210551167583,
+          "realized_regret": 0.2436271858215332,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 17,
+          "train_mse": 0.4474872636795044,
+          "mse": 0.4810332889766484,
+          "mae": 0.5984491114354396,
+          "realized_regret": 0.2545720958709717,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 18,
+          "train_mse": 0.4457256367471483,
+          "mse": 0.4794398609203297,
+          "mae": 0.5967888049450549,
+          "realized_regret": 0.23911224842071532,
+          "realized_optimal_agreement": 0.57,
+          "examples": 100
+        },
+        {
+          "epoch": 19,
+          "train_mse": 0.4447896326912774,
+          "mse": 0.48015015453296706,
+          "mae": 0.5944500128777472,
+          "realized_regret": 0.2692451000213623,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 20,
+          "train_mse": 0.44125692235098946,
+          "mse": 0.47443865899725274,
+          "mae": 0.594257340315934,
+          "realized_regret": 0.2537975788116455,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 21,
+          "train_mse": 0.43916452248891197,
+          "mse": 0.47378644402472525,
+          "mae": 0.5923437929258242,
+          "realized_regret": 0.2651653289794922,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 22,
+          "train_mse": 0.4374682304594252,
+          "mse": 0.46965723729395603,
+          "mae": 0.5905332460508241,
+          "realized_regret": 0.2575888967514038,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 23,
+          "train_mse": 0.43462942759195966,
+          "mse": 0.464485104739011,
+          "mae": 0.5888223300137363,
+          "realized_regret": 0.24276957988739015,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 24,
+          "train_mse": 0.4311758287747701,
+          "mse": 0.4575502661401099,
+          "mae": 0.5866085164835165,
+          "realized_regret": 0.25714548587799074,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 25,
+          "train_mse": 0.42787165522575377,
+          "mse": 0.4549408911401099,
+          "mae": 0.5836975446428572,
+          "realized_regret": 0.24612077236175536,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 26,
+          "train_mse": 0.4255884427494473,
+          "mse": 0.45180535285027473,
+          "mae": 0.5808443938873626,
+          "realized_regret": 0.24973200321197508,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 27,
+          "train_mse": 0.42169937087429893,
+          "mse": 0.45603674450549453,
+          "mae": 0.5748253992101648,
+          "realized_regret": 0.23962966442108155,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 28,
+          "train_mse": 0.41783662411901684,
+          "mse": 0.44350712568681316,
+          "mae": 0.5737810568337912,
+          "realized_regret": 0.24972510814666748,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 29,
+          "train_mse": 0.4130348738034566,
+          "mse": 0.44434033739697804,
+          "mae": 0.5676067994505495,
+          "realized_regret": 0.25473484039306643,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 30,
+          "train_mse": 0.40648699945873684,
+          "mse": 0.42938978794642857,
+          "mae": 0.567021741929945,
+          "realized_regret": 0.2522879648208618,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 31,
+          "train_mse": 0.4046428155899048,
+          "mse": 0.4197097892342033,
+          "mae": 0.5615606756524725,
+          "realized_regret": 0.24697241306304932,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 32,
+          "train_mse": 0.39657676729891034,
+          "mse": 0.425352785885989,
+          "mae": 0.5511975875686813,
+          "realized_regret": 0.24665117263793945,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 33,
+          "train_mse": 0.3909694332546658,
+          "mse": 0.4116340036916209,
+          "mae": 0.549275154532967,
+          "realized_regret": 0.24540069580078125,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 34,
+          "train_mse": 0.3830745055940416,
+          "mse": 0.4022345467032967,
+          "mae": 0.5415335894574176,
+          "realized_regret": 0.24496679306030272,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 35,
+          "train_mse": 0.3757927374045054,
+          "mse": 0.39507160027472527,
+          "mae": 0.5360893715659341,
+          "realized_regret": 0.2670779228210449,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 36,
+          "train_mse": 0.3698065204090542,
+          "mse": 0.39288738410027474,
+          "mae": 0.5297932477678572,
+          "realized_regret": 0.26870314598083495,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 37,
+          "train_mse": 0.36188603387938606,
+          "mse": 0.38166332202953296,
+          "mae": 0.5236991328983517,
+          "realized_regret": 0.28321868896484376,
+          "realized_optimal_agreement": 0.46,
+          "examples": 100
+        },
+        {
+          "epoch": 38,
+          "train_mse": 0.3570359889666239,
+          "mse": 0.37024510645604397,
+          "mae": 0.5163857743818682,
+          "realized_regret": 0.27509602546691897,
+          "realized_optimal_agreement": 0.47,
+          "examples": 100
+        },
+        {
+          "epoch": 39,
+          "train_mse": 0.35211228675312467,
+          "mse": 0.36716925652472526,
+          "mae": 0.5078123497596154,
+          "realized_regret": 0.263671236038208,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 40,
+          "train_mse": 0.34202983392609493,
+          "mse": 0.36804871007898354,
+          "mae": 0.5034556576236263,
+          "realized_regret": 0.26688594818115235,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 41,
+          "train_mse": 0.33624298797713387,
+          "mse": 0.3563251309237637,
+          "mae": 0.49861368904532966,
+          "realized_regret": 0.2666203117370605,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 42,
+          "train_mse": 0.3328345923953586,
+          "mse": 0.35452884615384617,
+          "mae": 0.4960975274725275,
+          "realized_regret": 0.2621699523925781,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 43,
+          "train_mse": 0.32747646278805204,
+          "mse": 0.36053317093063186,
+          "mae": 0.4914791165865385,
+          "realized_regret": 0.2659877872467041,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 44,
+          "train_mse": 0.3205651785267724,
+          "mse": 0.34404573746565936,
+          "mae": 0.48768224158653845,
+          "realized_regret": 0.27463220596313476,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 45,
+          "train_mse": 0.3178018571270837,
+          "mse": 0.34542471883585163,
+          "mae": 0.48331893887362637,
+          "realized_regret": 0.2756121826171875,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 46,
+          "train_mse": 0.31343732668293844,
+          "mse": 0.3357947823660714,
+          "mae": 0.4796327910370879,
+          "realized_regret": 0.25944975852966307,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 47,
+          "train_mse": 0.30737833552890353,
+          "mse": 0.341372306404533,
+          "mae": 0.4773994677197802,
+          "realized_regret": 0.2525511646270752,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 48,
+          "train_mse": 0.30300919267866344,
+          "mse": 0.3276194625686813,
+          "mae": 0.473147214114011,
+          "realized_regret": 0.2610681629180908,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 49,
+          "train_mse": 0.3019566423363156,
+          "mse": 0.3324264466002747,
+          "mae": 0.4718719951923077,
+          "realized_regret": 0.2524219036102295,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 50,
+          "train_mse": 0.2958927517467075,
+          "mse": 0.3313080893715659,
+          "mae": 0.4691563143887363,
+          "realized_regret": 0.26128358840942384,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        }
+      ]
+    },
+    {
+      "width": 32,
+      "parameters": 17575,
+      "best_epoch": 50,
+      "checkpoint": "models\\c15_w32.pt",
+      "validation": {
+        "mse": 0.35372833319024727,
+        "mae": 0.4822496351304945,
+        "realized_regret": 0.20636003971099853,
+        "realized_optimal_agreement": 0.52,
+        "examples": 100
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_mse": 0.8846378989186552,
+          "mse": 0.9955251116071429,
+          "mae": 0.732183357657967,
+          "realized_regret": 0.22846113204956053,
+          "realized_optimal_agreement": 0.45,
+          "examples": 100
+        },
+        {
+          "epoch": 2,
+          "train_mse": 0.7992385400666131,
+          "mse": 0.8532711624313187,
+          "mae": 0.679960465315934,
+          "realized_regret": 0.2427886724472046,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 3,
+          "train_mse": 0.6421231520175934,
+          "mse": 0.623474609375,
+          "mae": 0.6293633885645604,
+          "realized_regret": 0.26947197914123533,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 4,
+          "train_mse": 0.5122486978107028,
+          "mse": 0.5198086366758242,
+          "mae": 0.6252829455700549,
+          "realized_regret": 0.27212918281555176,
+          "realized_optimal_agreement": 0.42,
+          "examples": 100
+        },
+        {
+          "epoch": 5,
+          "train_mse": 0.47381102826860216,
+          "mse": 0.5073599974244506,
+          "mae": 0.6092772578983516,
+          "realized_regret": 0.25077244758605954,
+          "realized_optimal_agreement": 0.46,
+          "examples": 100
+        },
+        {
+          "epoch": 6,
+          "train_mse": 0.4614990437693066,
+          "mse": 0.4945785757211538,
+          "mae": 0.6094622252747253,
+          "realized_regret": 0.2771054029464722,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 7,
+          "train_mse": 0.4563729823960198,
+          "mse": 0.4974545200892857,
+          "mae": 0.6035086495535714,
+          "realized_regret": 0.291657600402832,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 8,
+          "train_mse": 0.45478836245006987,
+          "mse": 0.49004962225274723,
+          "mae": 0.6044066148695055,
+          "realized_regret": 0.30325994491577146,
+          "realized_optimal_agreement": 0.47,
+          "examples": 100
+        },
+        {
+          "epoch": 9,
+          "train_mse": 0.45232094711727566,
+          "mse": 0.48655728451236263,
+          "mae": 0.6027113882211539,
+          "realized_regret": 0.2965945625305176,
+          "realized_optimal_agreement": 0.45,
+          "examples": 100
+        },
+        {
+          "epoch": 10,
+          "train_mse": 0.44953226963678994,
+          "mse": 0.4874795458447802,
+          "mae": 0.6006975446428572,
+          "realized_regret": 0.2900797271728516,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 11,
+          "train_mse": 0.4490364552868737,
+          "mse": 0.48255215487637365,
+          "mae": 0.6012442264766483,
+          "realized_regret": 0.29601302146911623,
+          "realized_optimal_agreement": 0.46,
+          "examples": 100
+        },
+        {
+          "epoch": 12,
+          "train_mse": 0.44937318007151283,
+          "mse": 0.49384053056318683,
+          "mae": 0.5956589972527473,
+          "realized_regret": 0.2993381690979004,
+          "realized_optimal_agreement": 0.47,
+          "examples": 100
+        },
+        {
+          "epoch": 13,
+          "train_mse": 0.4442616046799554,
+          "mse": 0.4748938444368132,
+          "mae": 0.6015925480769231,
+          "realized_regret": 0.3054595947265625,
+          "realized_optimal_agreement": 0.46,
+          "examples": 100
+        },
+        {
+          "epoch": 14,
+          "train_mse": 0.4421399932437473,
+          "mse": 0.48851875858516486,
+          "mae": 0.5916344222184066,
+          "realized_regret": 0.2813874912261963,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 15,
+          "train_mse": 0.4370333880186081,
+          "mse": 0.47197098214285715,
+          "mae": 0.5952718063186814,
+          "realized_regret": 0.2786320161819458,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 16,
+          "train_mse": 0.4319288534588284,
+          "mse": 0.47446915779532967,
+          "mae": 0.5886472785027472,
+          "realized_regret": 0.27757394790649415,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 17,
+          "train_mse": 0.42846176279915704,
+          "mse": 0.466994376717033,
+          "mae": 0.5882059151785715,
+          "realized_regret": 0.28324127197265625,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 18,
+          "train_mse": 0.42315005554093255,
+          "mse": 0.4637254249656593,
+          "mae": 0.5839246866414836,
+          "realized_regret": 0.27607288837432864,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 19,
+          "train_mse": 0.4187743198209339,
+          "mse": 0.4594014208447802,
+          "mae": 0.5811419771634615,
+          "realized_regret": 0.27836501121520996,
+          "realized_optimal_agreement": 0.46,
+          "examples": 100
+        },
+        {
+          "epoch": 20,
+          "train_mse": 0.40992189553048874,
+          "mse": 0.4521768329326923,
+          "mae": 0.5771838083791209,
+          "realized_regret": 0.2694911289215088,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 21,
+          "train_mse": 0.40341041684150697,
+          "mse": 0.44902476820054943,
+          "mae": 0.5712784812843407,
+          "realized_regret": 0.2521051406860352,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 22,
+          "train_mse": 0.3965122510327233,
+          "mse": 0.43531211366758243,
+          "mae": 0.5649081387362638,
+          "realized_regret": 0.24891350746154786,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 23,
+          "train_mse": 0.389380556344986,
+          "mse": 0.4312830099587912,
+          "mae": 0.5572405777815934,
+          "realized_regret": 0.24800056457519531,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 24,
+          "train_mse": 0.3791937204202016,
+          "mse": 0.416221432864011,
+          "mae": 0.5520402429601649,
+          "realized_regret": 0.2439408016204834,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 25,
+          "train_mse": 0.3706709282928043,
+          "mse": 0.41259043398008244,
+          "mae": 0.5455431619162088,
+          "realized_regret": 0.2234703540802002,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 26,
+          "train_mse": 0.3627353566222721,
+          "mse": 0.40835399854052196,
+          "mae": 0.5368782194368132,
+          "realized_regret": 0.23170238971710205,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 27,
+          "train_mse": 0.35461204482449427,
+          "mse": 0.40261588899381867,
+          "mae": 0.5335886418269231,
+          "realized_regret": 0.21413346767425537,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 28,
+          "train_mse": 0.3461523836188846,
+          "mse": 0.39263829627403846,
+          "mae": 0.5263382125686813,
+          "realized_regret": 0.20376198768615722,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 29,
+          "train_mse": 0.33868627905845644,
+          "mse": 0.38822274210164837,
+          "mae": 0.5187614182692307,
+          "realized_regret": 0.20158799171447753,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 30,
+          "train_mse": 0.32841490507125853,
+          "mse": 0.3785105919471154,
+          "mae": 0.5205748197115385,
+          "realized_regret": 0.19993671417236328,
+          "realized_optimal_agreement": 0.54,
+          "examples": 100
+        },
+        {
+          "epoch": 31,
+          "train_mse": 0.32581349465582105,
+          "mse": 0.37806917496565934,
+          "mae": 0.5068221583104395,
+          "realized_regret": 0.19954517364501953,
+          "realized_optimal_agreement": 0.56,
+          "examples": 100
+        },
+        {
+          "epoch": 32,
+          "train_mse": 0.3165336836046643,
+          "mse": 0.37819127747252745,
+          "mae": 0.5051419771634615,
+          "realized_regret": 0.21219499588012694,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 33,
+          "train_mse": 0.3106654761897193,
+          "mse": 0.37077924321771977,
+          "mae": 0.5043871480082418,
+          "realized_regret": 0.1810992670059204,
+          "realized_optimal_agreement": 0.55,
+          "examples": 100
+        },
+        {
+          "epoch": 34,
+          "train_mse": 0.3040720936987135,
+          "mse": 0.3632056361607143,
+          "mae": 0.4976788075206044,
+          "realized_regret": 0.19959158420562745,
+          "realized_optimal_agreement": 0.54,
+          "examples": 100
+        },
+        {
+          "epoch": 35,
+          "train_mse": 0.2980740244521035,
+          "mse": 0.3671564646291209,
+          "mae": 0.4969660027472527,
+          "realized_regret": 0.2034784460067749,
+          "realized_optimal_agreement": 0.56,
+          "examples": 100
+        },
+        {
+          "epoch": 36,
+          "train_mse": 0.29418985459539626,
+          "mse": 0.3591231434581044,
+          "mae": 0.5010718363667582,
+          "realized_regret": 0.19772562980651856,
+          "realized_optimal_agreement": 0.54,
+          "examples": 100
+        },
+        {
+          "epoch": 37,
+          "train_mse": 0.29464350594414607,
+          "mse": 0.3684071085164835,
+          "mae": 0.49059761332417584,
+          "realized_regret": 0.19666839599609376,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 38,
+          "train_mse": 0.2897127437591553,
+          "mse": 0.35672265625,
+          "mae": 0.4933659426510989,
+          "realized_regret": 0.19423779964447022,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 39,
+          "train_mse": 0.2863502832253774,
+          "mse": 0.3727848879635989,
+          "mae": 0.48206153416895603,
+          "realized_regret": 0.2096660852432251,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 40,
+          "train_mse": 0.28331326246261596,
+          "mse": 0.3581375987293956,
+          "mae": 0.4858128219436813,
+          "realized_regret": 0.19505430221557618,
+          "realized_optimal_agreement": 0.54,
+          "examples": 100
+        },
+        {
+          "epoch": 41,
+          "train_mse": 0.27832979142665865,
+          "mse": 0.3544297733516483,
+          "mae": 0.48481136246565937,
+          "realized_regret": 0.18384052753448488,
+          "realized_optimal_agreement": 0.55,
+          "examples": 100
+        },
+        {
+          "epoch": 42,
+          "train_mse": 0.27847740848859154,
+          "mse": 0.3729001759958791,
+          "mae": 0.48236197201236264,
+          "realized_regret": 0.19157633781433106,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 43,
+          "train_mse": 0.2771693188200394,
+          "mse": 0.36019784512362635,
+          "mae": 0.4895088641826923,
+          "realized_regret": 0.17730955123901368,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 44,
+          "train_mse": 0.27146966179211934,
+          "mse": 0.3649284533825549,
+          "mae": 0.48185559752747253,
+          "realized_regret": 0.18418248653411864,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 45,
+          "train_mse": 0.269524351755778,
+          "mse": 0.35515789191277475,
+          "mae": 0.4873389208447802,
+          "realized_regret": 0.1962735652923584,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 46,
+          "train_mse": 0.26983491619427996,
+          "mse": 0.3754183014251374,
+          "mae": 0.48111534168956044,
+          "realized_regret": 0.1871727514266968,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 47,
+          "train_mse": 0.26812994758288067,
+          "mse": 0.35585077910370877,
+          "mae": 0.4799923806662088,
+          "realized_regret": 0.1923281145095825,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 48,
+          "train_mse": 0.26355512301127115,
+          "mse": 0.35608363023695055,
+          "mae": 0.483502682864011,
+          "realized_regret": 0.18836623668670655,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 49,
+          "train_mse": 0.2645390671491623,
+          "mse": 0.3617096175309066,
+          "mae": 0.47930509529532966,
+          "realized_regret": 0.18291760921478273,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 50,
+          "train_mse": 0.25883337285783553,
+          "mse": 0.35372833319024727,
+          "mae": 0.4822496351304945,
+          "realized_regret": 0.20636003971099853,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        }
+      ]
+    },
+    {
+      "width": 64,
+      "parameters": 36743,
+      "best_epoch": 34,
+      "checkpoint": "models\\c15_w64.pt",
+      "validation": {
+        "mse": 0.32563055889423076,
+        "mae": 0.4498440719436813,
+        "realized_regret": 0.11364374160766602,
+        "realized_optimal_agreement": 0.61,
+        "examples": 100
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_mse": 0.8627208904011382,
+          "mse": 0.9265934065934066,
+          "mae": 0.6984703382554945,
+          "realized_regret": 0.2683832550048828,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 2,
+          "train_mse": 0.6800861281156539,
+          "mse": 0.6047977120535715,
+          "mae": 0.6270454799107142,
+          "realized_regret": 0.2940786838531494,
+          "realized_optimal_agreement": 0.46,
+          "examples": 100
+        },
+        {
+          "epoch": 3,
+          "train_mse": 0.4963579841454824,
+          "mse": 0.49909280563186814,
+          "mae": 0.6250123841002747,
+          "realized_regret": 0.2818259143829346,
+          "realized_optimal_agreement": 0.47,
+          "examples": 100
+        },
+        {
+          "epoch": 4,
+          "train_mse": 0.4660817567507426,
+          "mse": 0.5071568080357143,
+          "mae": 0.6055223214285714,
+          "realized_regret": 0.27625189781188964,
+          "realized_optimal_agreement": 0.47,
+          "examples": 100
+        },
+        {
+          "epoch": 5,
+          "train_mse": 0.4580151915550232,
+          "mse": 0.4861336710164835,
+          "mae": 0.6067424021291209,
+          "realized_regret": 0.23333870887756347,
+          "realized_optimal_agreement": 0.57,
+          "examples": 100
+        },
+        {
+          "epoch": 6,
+          "train_mse": 0.45315203295813666,
+          "mse": 0.48983209563873625,
+          "mae": 0.6001664663461539,
+          "realized_regret": 0.2151939058303833,
+          "realized_optimal_agreement": 0.56,
+          "examples": 100
+        },
+        {
+          "epoch": 7,
+          "train_mse": 0.44782409720950656,
+          "mse": 0.4859688787774725,
+          "mae": 0.5962066878434066,
+          "realized_regret": 0.22886953353881836,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 8,
+          "train_mse": 0.4427234604623583,
+          "mse": 0.47685797991071427,
+          "mae": 0.5951260302197802,
+          "realized_regret": 0.24762721061706544,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 9,
+          "train_mse": 0.43633338113625847,
+          "mse": 0.46712654532967035,
+          "mae": 0.5908533653846154,
+          "realized_regret": 0.2592965650558472,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 10,
+          "train_mse": 0.42673187057177225,
+          "mse": 0.4657446986607143,
+          "mae": 0.5856351304945054,
+          "realized_regret": 0.22700757026672364,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 11,
+          "train_mse": 0.4204410019185808,
+          "mse": 0.46835750772664836,
+          "mae": 0.5783218578296704,
+          "realized_regret": 0.19132542610168457,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 12,
+          "train_mse": 0.4176644100083245,
+          "mse": 0.44502317994505497,
+          "mae": 0.577018565418956,
+          "realized_regret": 0.1680873680114746,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 13,
+          "train_mse": 0.40285610251956516,
+          "mse": 0.44926500257554947,
+          "mae": 0.5631040521978022,
+          "realized_regret": 0.17088106155395508,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 14,
+          "train_mse": 0.3921691400474972,
+          "mse": 0.4228693552541209,
+          "mae": 0.5582909941620879,
+          "realized_regret": 0.16480934619903564,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 15,
+          "train_mse": 0.3708181325594584,
+          "mse": 0.4194100274725275,
+          "mae": 0.545162345467033,
+          "realized_regret": 0.1669505500793457,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 16,
+          "train_mse": 0.3570409717824724,
+          "mse": 0.3924560117616758,
+          "mae": 0.5320080056662088,
+          "realized_regret": 0.1720072555541992,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 17,
+          "train_mse": 0.34236486355463663,
+          "mse": 0.40568477421016486,
+          "mae": 0.5176636332417582,
+          "realized_regret": 0.14698442935943604,
+          "realized_optimal_agreement": 0.56,
+          "examples": 100
+        },
+        {
+          "epoch": 18,
+          "train_mse": 0.33066377957661947,
+          "mse": 0.373856938959478,
+          "mae": 0.5050879764766484,
+          "realized_regret": 0.13400233268737793,
+          "realized_optimal_agreement": 0.59,
+          "examples": 100
+        },
+        {
+          "epoch": 19,
+          "train_mse": 0.31365977158149083,
+          "mse": 0.35419832803914836,
+          "mae": 0.5016399167239011,
+          "realized_regret": 0.1506852388381958,
+          "realized_optimal_agreement": 0.57,
+          "examples": 100
+        },
+        {
+          "epoch": 20,
+          "train_mse": 0.2975744439495934,
+          "mse": 0.3564928528502747,
+          "mae": 0.48487090058379123,
+          "realized_regret": 0.15523175716400148,
+          "realized_optimal_agreement": 0.56,
+          "examples": 100
+        },
+        {
+          "epoch": 21,
+          "train_mse": 0.2894035062525007,
+          "mse": 0.35397071385645607,
+          "mae": 0.4765063315590659,
+          "realized_regret": 0.14449542999267578,
+          "realized_optimal_agreement": 0.54,
+          "examples": 100
+        },
+        {
+          "epoch": 22,
+          "train_mse": 0.27898954139815435,
+          "mse": 0.3340480769230769,
+          "mae": 0.4704614096840659,
+          "realized_regret": 0.1623801875114441,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 23,
+          "train_mse": 0.2778470332092709,
+          "mse": 0.3529856842376374,
+          "mae": 0.4677645733173077,
+          "realized_regret": 0.14666026592254638,
+          "realized_optimal_agreement": 0.56,
+          "examples": 100
+        },
+        {
+          "epoch": 24,
+          "train_mse": 0.2652879469924503,
+          "mse": 0.3366114569024725,
+          "mae": 0.4627323252918956,
+          "realized_regret": 0.14035264968872072,
+          "realized_optimal_agreement": 0.57,
+          "examples": 100
+        },
+        {
+          "epoch": 25,
+          "train_mse": 0.2614291062619951,
+          "mse": 0.34664043183379123,
+          "mae": 0.4642465444711538,
+          "realized_regret": 0.14290812015533447,
+          "realized_optimal_agreement": 0.57,
+          "examples": 100
+        },
+        {
+          "epoch": 26,
+          "train_mse": 0.2593930117951499,
+          "mse": 0.35734982400412085,
+          "mae": 0.4632010538289835,
+          "realized_regret": 0.13829030752182006,
+          "realized_optimal_agreement": 0.58,
+          "examples": 100
+        },
+        {
+          "epoch": 27,
+          "train_mse": 0.2501653046078152,
+          "mse": 0.333840090573489,
+          "mae": 0.4581452395260989,
+          "realized_regret": 0.12107483863830566,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 28,
+          "train_mse": 0.2519923002852334,
+          "mse": 0.3356239805116758,
+          "mae": 0.4613897664835165,
+          "realized_regret": 0.1402558970451355,
+          "realized_optimal_agreement": 0.57,
+          "examples": 100
+        },
+        {
+          "epoch": 29,
+          "train_mse": 0.2448331454065111,
+          "mse": 0.3390502661401099,
+          "mae": 0.4587374441964286,
+          "realized_regret": 0.12431553363800049,
+          "realized_optimal_agreement": 0.59,
+          "examples": 100
+        },
+        {
+          "epoch": 30,
+          "train_mse": 0.24111075825161404,
+          "mse": 0.33033605554601647,
+          "mae": 0.46155370020604397,
+          "realized_regret": 0.14583664894104004,
+          "realized_optimal_agreement": 0.6,
+          "examples": 100
+        },
+        {
+          "epoch": 31,
+          "train_mse": 0.24196022272109985,
+          "mse": 0.33720681662087915,
+          "mae": 0.45220044213598903,
+          "realized_regret": 0.12542954921722413,
+          "realized_optimal_agreement": 0.58,
+          "examples": 100
+        },
+        {
+          "epoch": 32,
+          "train_mse": 0.23596461570925184,
+          "mse": 0.35033946814903844,
+          "mae": 0.45615652901785714,
+          "realized_regret": 0.1346875858306885,
+          "realized_optimal_agreement": 0.59,
+          "examples": 100
+        },
+        {
+          "epoch": 33,
+          "train_mse": 0.2349579925669564,
+          "mse": 0.3302700892857143,
+          "mae": 0.4498513800652473,
+          "realized_regret": 0.13096773624420166,
+          "realized_optimal_agreement": 0.59,
+          "examples": 100
+        },
+        {
+          "epoch": 34,
+          "train_mse": 0.2278471529483795,
+          "mse": 0.32563055889423076,
+          "mae": 0.4498440719436813,
+          "realized_regret": 0.11364374160766602,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 35,
+          "train_mse": 0.22298568222257825,
+          "mse": 0.3343490728021978,
+          "mae": 0.4528642041552198,
+          "realized_regret": 0.11255172729492187,
+          "realized_optimal_agreement": 0.6,
+          "examples": 100
+        },
+        {
+          "epoch": 36,
+          "train_mse": 0.2201941059033076,
+          "mse": 0.33092027601304946,
+          "mae": 0.4526401635473901,
+          "realized_regret": 0.10094677925109863,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 37,
+          "train_mse": 0.21906988852553896,
+          "mse": 0.33632003348214284,
+          "mae": 0.4472262834821429,
+          "realized_regret": 0.11750993728637696,
+          "realized_optimal_agreement": 0.6,
+          "examples": 100
+        },
+        {
+          "epoch": 38,
+          "train_mse": 0.21844053500228458,
+          "mse": 0.32928985662774723,
+          "mae": 0.45034517728365386,
+          "realized_regret": 0.11380574226379395,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 39,
+          "train_mse": 0.21270896987782584,
+          "mse": 0.33298270089285714,
+          "mae": 0.4412880000858517,
+          "realized_regret": 0.10405845165252686,
+          "realized_optimal_agreement": 0.63,
+          "examples": 100
+        },
+        {
+          "epoch": 40,
+          "train_mse": 0.2096873097287284,
+          "mse": 0.33545428399725274,
+          "mae": 0.44432484117445054,
+          "realized_regret": 0.08333679676055908,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 41,
+          "train_mse": 0.21203589916229248,
+          "mse": 0.33132652601304946,
+          "mae": 0.45325624570741757,
+          "realized_regret": 0.08222827911376954,
+          "realized_optimal_agreement": 0.62,
+          "examples": 100
+        },
+        {
+          "epoch": 42,
+          "train_mse": 0.20594520449638368,
+          "mse": 0.33928504893543954,
+          "mae": 0.44710735748626373,
+          "realized_regret": 0.06786051511764526,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 43,
+          "train_mse": 0.21122140501936276,
+          "mse": 0.32839756825206046,
+          "mae": 0.4532864440247253,
+          "realized_regret": 0.09928132057189941,
+          "realized_optimal_agreement": 0.66,
+          "examples": 100
+        },
+        {
+          "epoch": 44,
+          "train_mse": 0.20376468880308998,
+          "mse": 0.33817691878434064,
+          "mae": 0.45311926940247255,
+          "realized_regret": 0.10529654741287231,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 45,
+          "train_mse": 0.20199462678697375,
+          "mse": 0.3349205550309066,
+          "mae": 0.46067866801167584,
+          "realized_regret": 0.0969090723991394,
+          "realized_optimal_agreement": 0.63,
+          "examples": 100
+        },
+        {
+          "epoch": 46,
+          "train_mse": 0.20287694540288714,
+          "mse": 0.33973075849931317,
+          "mae": 0.44563904747596156,
+          "realized_regret": 0.09808765411376953,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 47,
+          "train_mse": 0.20197935524913999,
+          "mse": 0.35022720638736266,
+          "mae": 0.4501427927541209,
+          "realized_regret": 0.09581144332885742,
+          "realized_optimal_agreement": 0.63,
+          "examples": 100
+        },
+        {
+          "epoch": 48,
+          "train_mse": 0.20056813332769605,
+          "mse": 0.32834813916552197,
+          "mae": 0.44837110448145606,
+          "realized_regret": 0.08220322251319885,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 49,
+          "train_mse": 0.1982791197631094,
+          "mse": 0.34140484417925826,
+          "mae": 0.4543809023008242,
+          "realized_regret": 0.0815115785598755,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 50,
+          "train_mse": 0.1936074219809638,
+          "mse": 0.33004092977335164,
+          "mae": 0.45612840187156595,
+          "realized_regret": 0.08749541521072388,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        }
+      ]
+    },
+    {
+      "width": 128,
+      "parameters": 81223,
+      "best_epoch": 20,
+      "checkpoint": "models\\c15_w128.pt",
+      "validation": {
+        "mse": 0.32478270947802196,
+        "mae": 0.46255984933035715,
+        "realized_regret": 0.16991700172424318,
+        "realized_optimal_agreement": 0.61,
+        "examples": 100
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_mse": 0.821374210599396,
+          "mse": 0.7486273179945055,
+          "mae": 0.6486277472527473,
+          "realized_regret": 0.2918230533599854,
+          "realized_optimal_agreement": 0.45,
+          "examples": 100
+        },
+        {
+          "epoch": 2,
+          "train_mse": 0.5316309116946326,
+          "mse": 0.5028328897664835,
+          "mae": 0.6351527300824176,
+          "realized_regret": 0.2504931020736694,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 3,
+          "train_mse": 0.4741644134786394,
+          "mse": 0.5145788762019231,
+          "mae": 0.6068765024038462,
+          "realized_regret": 0.2492436122894287,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 4,
+          "train_mse": 0.4570886076821221,
+          "mse": 0.49146070140796705,
+          "mae": 0.6071872853708791,
+          "realized_regret": 0.3004219913482666,
+          "realized_optimal_agreement": 0.46,
+          "examples": 100
+        },
+        {
+          "epoch": 5,
+          "train_mse": 0.4509045158492194,
+          "mse": 0.4857798334478022,
+          "mae": 0.603822244162088,
+          "realized_regret": 0.2629657459259033,
+          "realized_optimal_agreement": 0.45,
+          "examples": 100
+        },
+        {
+          "epoch": 6,
+          "train_mse": 0.44554436537954545,
+          "mse": 0.489951171875,
+          "mae": 0.5962943423763736,
+          "realized_regret": 0.19660536766052247,
+          "realized_optimal_agreement": 0.5,
+          "examples": 100
+        },
+        {
+          "epoch": 7,
+          "train_mse": 0.438740586704678,
+          "mse": 0.47161250858516485,
+          "mae": 0.5936339071085165,
+          "realized_regret": 0.26120834350585936,
+          "realized_optimal_agreement": 0.47,
+          "examples": 100
+        },
+        {
+          "epoch": 8,
+          "train_mse": 0.4299377330144246,
+          "mse": 0.4698455099587912,
+          "mae": 0.5863152687156593,
+          "realized_regret": 0.22357267379760742,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 9,
+          "train_mse": 0.41881277687019774,
+          "mse": 0.445195806146978,
+          "mae": 0.5815626073145604,
+          "realized_regret": 0.19249778747558594,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 10,
+          "train_mse": 0.4015895609060923,
+          "mse": 0.4390303056318681,
+          "mae": 0.572331301510989,
+          "realized_regret": 0.21393999576568604,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 11,
+          "train_mse": 0.3888728368944592,
+          "mse": 0.4575615556318681,
+          "mae": 0.556522707760989,
+          "realized_regret": 0.19097841262817383,
+          "realized_optimal_agreement": 0.58,
+          "examples": 100
+        },
+        {
+          "epoch": 12,
+          "train_mse": 0.3743013061417474,
+          "mse": 0.3991604567307692,
+          "mae": 0.5605426682692307,
+          "realized_regret": 0.19351863384246826,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 13,
+          "train_mse": 0.3532832357618544,
+          "mse": 0.4164261675824176,
+          "mae": 0.5251219951923077,
+          "realized_regret": 0.2024964714050293,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 14,
+          "train_mse": 0.32534526222281984,
+          "mse": 0.3672427455357143,
+          "mae": 0.5141983173076923,
+          "realized_regret": 0.20972407817840577,
+          "realized_optimal_agreement": 0.54,
+          "examples": 100
+        },
+        {
+          "epoch": 15,
+          "train_mse": 0.30409723546769885,
+          "mse": 0.3646499828296703,
+          "mae": 0.49141266741071427,
+          "realized_regret": 0.2029884386062622,
+          "realized_optimal_agreement": 0.54,
+          "examples": 100
+        },
+        {
+          "epoch": 16,
+          "train_mse": 0.28847390320565963,
+          "mse": 0.3422131803743132,
+          "mae": 0.481779790521978,
+          "realized_regret": 0.1854845952987671,
+          "realized_optimal_agreement": 0.58,
+          "examples": 100
+        },
+        {
+          "epoch": 17,
+          "train_mse": 0.27933121614985995,
+          "mse": 0.34638436856112637,
+          "mae": 0.472087890625,
+          "realized_regret": 0.17934901714324952,
+          "realized_optimal_agreement": 0.57,
+          "examples": 100
+        },
+        {
+          "epoch": 18,
+          "train_mse": 0.26513684027724793,
+          "mse": 0.3755692930116758,
+          "mae": 0.46909986692994504,
+          "realized_regret": 0.19457583427429198,
+          "realized_optimal_agreement": 0.57,
+          "examples": 100
+        },
+        {
+          "epoch": 19,
+          "train_mse": 0.25422329035070207,
+          "mse": 0.33698717591002747,
+          "mae": 0.4619627403846154,
+          "realized_regret": 0.1791845417022705,
+          "realized_optimal_agreement": 0.56,
+          "examples": 100
+        },
+        {
+          "epoch": 20,
+          "train_mse": 0.24482860088348388,
+          "mse": 0.32478270947802196,
+          "mae": 0.46255984933035715,
+          "realized_regret": 0.16991700172424318,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 21,
+          "train_mse": 0.2414309102959103,
+          "mse": 0.32762986134958794,
+          "mae": 0.4523971604567308,
+          "realized_regret": 0.14544517755508424,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 22,
+          "train_mse": 0.24462883687681622,
+          "mse": 0.3256905262706044,
+          "mae": 0.4619242681146978,
+          "realized_regret": 0.14362594604492188,
+          "realized_optimal_agreement": 0.63,
+          "examples": 100
+        },
+        {
+          "epoch": 23,
+          "train_mse": 0.23577871488200294,
+          "mse": 0.3364899446256868,
+          "mae": 0.45378294557005494,
+          "realized_regret": 0.1205727481842041,
+          "realized_optimal_agreement": 0.63,
+          "examples": 100
+        },
+        {
+          "epoch": 24,
+          "train_mse": 0.2263294439845615,
+          "mse": 0.32668257426167585,
+          "mae": 0.4594415779532967,
+          "realized_regret": 0.1299125909805298,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 25,
+          "train_mse": 0.22240681793954636,
+          "mse": 0.3457563208276099,
+          "mae": 0.4542195763221154,
+          "realized_regret": 0.12874796390533447,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 26,
+          "train_mse": 0.2243698224425316,
+          "mse": 0.36098404232486264,
+          "mae": 0.45346257941277474,
+          "realized_regret": 0.11757156848907471,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 27,
+          "train_mse": 0.21713076247109306,
+          "mse": 0.33318009529532966,
+          "mae": 0.4512477785885989,
+          "realized_regret": 0.09682058095932007,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 28,
+          "train_mse": 0.2169155823522144,
+          "mse": 0.33382292024381865,
+          "mae": 0.4677278180803571,
+          "realized_regret": 0.09690757751464844,
+          "realized_optimal_agreement": 0.67,
+          "examples": 100
+        },
+        {
+          "epoch": 29,
+          "train_mse": 0.2146029277642568,
+          "mse": 0.3359513757726648,
+          "mae": 0.45684804258241757,
+          "realized_regret": 0.09847388982772827,
+          "realized_optimal_agreement": 0.66,
+          "examples": 100
+        },
+        {
+          "epoch": 30,
+          "train_mse": 0.21341297560267977,
+          "mse": 0.3293963985233517,
+          "mae": 0.46352513307005494,
+          "realized_regret": 0.1174370789527893,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 31,
+          "train_mse": 0.21243360453181798,
+          "mse": 0.34076339285714285,
+          "mae": 0.4678287366929945,
+          "realized_regret": 0.10259605407714843,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 32,
+          "train_mse": 0.2086198490858078,
+          "mse": 0.3447196836366758,
+          "mae": 0.45300374527815934,
+          "realized_regret": 0.0877695083618164,
+          "realized_optimal_agreement": 0.67,
+          "examples": 100
+        },
+        {
+          "epoch": 33,
+          "train_mse": 0.20293547398514217,
+          "mse": 0.35378723815247254,
+          "mae": 0.4520913783482143,
+          "realized_regret": 0.10070448398590087,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 34,
+          "train_mse": 0.20120454563034906,
+          "mse": 0.33778541380494503,
+          "mae": 0.4497197802197802,
+          "realized_regret": 0.09224206686019898,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 35,
+          "train_mse": 0.19405802951918708,
+          "mse": 0.33854282924107143,
+          "mae": 0.4564990770947802,
+          "realized_regret": 0.10808346271514893,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 36,
+          "train_mse": 0.1937788607676824,
+          "mse": 0.33833997252747255,
+          "mae": 0.4613190783825549,
+          "realized_regret": 0.08024065732955933,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 37,
+          "train_mse": 0.19563281900352902,
+          "mse": 0.33678786057692306,
+          "mae": 0.4525864526098901,
+          "realized_regret": 0.07646772384643555,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 38,
+          "train_mse": 0.1890701342953576,
+          "mse": 0.33670456301510987,
+          "mae": 0.4545203253777472,
+          "realized_regret": 0.06772296905517577,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 39,
+          "train_mse": 0.1883775893184874,
+          "mse": 0.3383180910885989,
+          "mae": 0.4518525390625,
+          "realized_regret": 0.0995852541923523,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 40,
+          "train_mse": 0.18456353260411157,
+          "mse": 0.3511943681318681,
+          "mae": 0.45057750257554946,
+          "realized_regret": 0.10202648639678955,
+          "realized_optimal_agreement": 0.63,
+          "examples": 100
+        },
+        {
+          "epoch": 41,
+          "train_mse": 0.187564714120494,
+          "mse": 0.3485823961195055,
+          "mae": 0.4555645497081044,
+          "realized_regret": 0.07243492364883423,
+          "realized_optimal_agreement": 0.67,
+          "examples": 100
+        },
+        {
+          "epoch": 42,
+          "train_mse": 0.1823474767473009,
+          "mse": 0.3623111907623626,
+          "mae": 0.46184163590315935,
+          "realized_regret": 0.08879235744476319,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 43,
+          "train_mse": 0.19014551185899312,
+          "mse": 0.3465975274725275,
+          "mae": 0.4618634314903846,
+          "realized_regret": 0.07150630950927735,
+          "realized_optimal_agreement": 0.67,
+          "examples": 100
+        },
+        {
+          "epoch": 44,
+          "train_mse": 0.18092574775218964,
+          "mse": 0.3643329326923077,
+          "mae": 0.46584808550824175,
+          "realized_regret": 0.08596695184707642,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 45,
+          "train_mse": 0.18315316889021133,
+          "mse": 0.35328963126717033,
+          "mae": 0.46453577867445056,
+          "realized_regret": 0.07243492364883423,
+          "realized_optimal_agreement": 0.67,
+          "examples": 100
+        },
+        {
+          "epoch": 46,
+          "train_mse": 0.180425473385387,
+          "mse": 0.3546309881524725,
+          "mae": 0.46164974673763737,
+          "realized_regret": 0.07453449487686158,
+          "realized_optimal_agreement": 0.66,
+          "examples": 100
+        },
+        {
+          "epoch": 47,
+          "train_mse": 0.17760570151938332,
+          "mse": 0.3600621029361264,
+          "mae": 0.4642683829842033,
+          "realized_regret": 0.07675076723098755,
+          "realized_optimal_agreement": 0.66,
+          "examples": 100
+        },
+        {
+          "epoch": 48,
+          "train_mse": 0.1760815371407403,
+          "mse": 0.35824407623626375,
+          "mae": 0.46218524639423075,
+          "realized_regret": 0.0657059359550476,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 49,
+          "train_mse": 0.18234829892714818,
+          "mse": 0.36656883155906594,
+          "mae": 0.47084002618475274,
+          "realized_regret": 0.0657059359550476,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 50,
+          "train_mse": 0.17374724282158746,
+          "mse": 0.353311287345467,
+          "mae": 0.47126004464285715,
+          "realized_regret": 0.073892822265625,
+          "realized_optimal_agreement": 0.67,
+          "examples": 100
+        }
+      ]
+    },
+    {
+      "width": 256,
+      "parameters": 194759,
+      "best_epoch": 21,
+      "checkpoint": "models\\c15_w256.pt",
+      "validation": {
+        "mse": 0.3356416444883242,
+        "mae": 0.45284913719093406,
+        "realized_regret": 0.09228800773620606,
+        "realized_optimal_agreement": 0.63,
+        "examples": 100
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_mse": 0.7192742478847504,
+          "mse": 0.5126296145260989,
+          "mae": 0.6336291423420329,
+          "realized_regret": 0.27851491451263427,
+          "realized_optimal_agreement": 0.45,
+          "examples": 100
+        },
+        {
+          "epoch": 2,
+          "train_mse": 0.4685951434241401,
+          "mse": 0.5052648308722527,
+          "mae": 0.6028978150755494,
+          "realized_regret": 0.28151187896728513,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 3,
+          "train_mse": 0.4536456551816728,
+          "mse": 0.48399482743818684,
+          "mae": 0.6113755794986264,
+          "realized_regret": 0.21619300842285155,
+          "realized_optimal_agreement": 0.48,
+          "examples": 100
+        },
+        {
+          "epoch": 4,
+          "train_mse": 0.44604226496484545,
+          "mse": 0.5010748197115384,
+          "mae": 0.5974994419642857,
+          "realized_regret": 0.21024323463439942,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 5,
+          "train_mse": 0.43626843002107407,
+          "mse": 0.4728792711195055,
+          "mae": 0.6042860576923077,
+          "realized_regret": 0.19888826847076416,
+          "realized_optimal_agreement": 0.56,
+          "examples": 100
+        },
+        {
+          "epoch": 6,
+          "train_mse": 0.4253412092394299,
+          "mse": 0.4890935782967033,
+          "mae": 0.5855137362637363,
+          "realized_regret": 0.15718163013458253,
+          "realized_optimal_agreement": 0.54,
+          "examples": 100
+        },
+        {
+          "epoch": 7,
+          "train_mse": 0.4138945894771152,
+          "mse": 0.4579749527815934,
+          "mae": 0.5800032838255494,
+          "realized_regret": 0.12780282258987427,
+          "realized_optimal_agreement": 0.6,
+          "examples": 100
+        },
+        {
+          "epoch": 8,
+          "train_mse": 0.3958235693640179,
+          "mse": 0.44892374227335163,
+          "mae": 0.5665914105425824,
+          "realized_regret": 0.13769233226776123,
+          "realized_optimal_agreement": 0.58,
+          "examples": 100
+        },
+        {
+          "epoch": 9,
+          "train_mse": 0.3735685394207637,
+          "mse": 0.4165603537087912,
+          "mae": 0.5562859289148352,
+          "realized_regret": 0.13309792757034303,
+          "realized_optimal_agreement": 0.59,
+          "examples": 100
+        },
+        {
+          "epoch": 10,
+          "train_mse": 0.3421391272544861,
+          "mse": 0.3967435182005494,
+          "mae": 0.5451523866758242,
+          "realized_regret": 0.10274571180343628,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 11,
+          "train_mse": 0.31538205597135754,
+          "mse": 0.38939439174107143,
+          "mae": 0.5126453683035714,
+          "realized_regret": 0.09846959590911865,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 12,
+          "train_mse": 0.2923292009035746,
+          "mse": 0.34609415779532965,
+          "mae": 0.49010645604395603,
+          "realized_regret": 0.12434040784835815,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 13,
+          "train_mse": 0.2749562805228763,
+          "mse": 0.3543401442307692,
+          "mae": 0.47814199862637363,
+          "realized_regret": 0.10997013568878174,
+          "realized_optimal_agreement": 0.62,
+          "examples": 100
+        },
+        {
+          "epoch": 14,
+          "train_mse": 0.2536356769005458,
+          "mse": 0.345677981198489,
+          "mae": 0.464142567393544,
+          "realized_regret": 0.09820897579193115,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 15,
+          "train_mse": 0.24286954727437762,
+          "mse": 0.3680439775068681,
+          "mae": 0.4631476862980769,
+          "realized_regret": 0.09426409244537354,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 16,
+          "train_mse": 0.23976256052652994,
+          "mse": 0.34403443724244503,
+          "mae": 0.4682585958962912,
+          "realized_regret": 0.09215936660766602,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 17,
+          "train_mse": 0.24028939419322543,
+          "mse": 0.3365497510302198,
+          "mae": 0.4603690762362637,
+          "realized_regret": 0.09795297622680664,
+          "realized_optimal_agreement": 0.63,
+          "examples": 100
+        },
+        {
+          "epoch": 18,
+          "train_mse": 0.224319639702638,
+          "mse": 0.3620072973901099,
+          "mae": 0.4649886461195055,
+          "realized_regret": 0.09659699201583863,
+          "realized_optimal_agreement": 0.62,
+          "examples": 100
+        },
+        {
+          "epoch": 19,
+          "train_mse": 0.214396174384488,
+          "mse": 0.3432730189732143,
+          "mae": 0.4498844007554945,
+          "realized_regret": 0.09550825595855712,
+          "realized_optimal_agreement": 0.66,
+          "examples": 100
+        },
+        {
+          "epoch": 20,
+          "train_mse": 0.21321774628427292,
+          "mse": 0.34172779661744507,
+          "mae": 0.4554506567651099,
+          "realized_regret": 0.08896579504013062,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 21,
+          "train_mse": 0.21359134091271295,
+          "mse": 0.3356416444883242,
+          "mae": 0.45284913719093406,
+          "realized_regret": 0.09228800773620606,
+          "realized_optimal_agreement": 0.63,
+          "examples": 100
+        },
+        {
+          "epoch": 22,
+          "train_mse": 0.2160371258192592,
+          "mse": 0.3429119162087912,
+          "mae": 0.47097594007554944,
+          "realized_regret": 0.09440746068954468,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 23,
+          "train_mse": 0.20320524358087116,
+          "mse": 0.34525360576923075,
+          "mae": 0.4678789706387363,
+          "realized_regret": 0.08056605577468873,
+          "realized_optimal_agreement": 0.63,
+          "examples": 100
+        },
+        {
+          "epoch": 24,
+          "train_mse": 0.20567790998352897,
+          "mse": 0.34234772063873625,
+          "mae": 0.47190047647664835,
+          "realized_regret": 0.06607208251953126,
+          "realized_optimal_agreement": 0.67,
+          "examples": 100
+        },
+        {
+          "epoch": 25,
+          "train_mse": 0.19467911938826243,
+          "mse": 0.3538824261675824,
+          "mae": 0.4605650862809066,
+          "realized_regret": 0.08684281349182128,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 26,
+          "train_mse": 0.1965478938817978,
+          "mse": 0.35512513950892854,
+          "mae": 0.4584460637019231,
+          "realized_regret": 0.07848365306854248,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 27,
+          "train_mse": 0.1942235016822815,
+          "mse": 0.347448725103022,
+          "mae": 0.4709578897664835,
+          "realized_regret": 0.056070380210876465,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 28,
+          "train_mse": 0.2026182872719235,
+          "mse": 0.35913555975274725,
+          "mae": 0.4862775583791209,
+          "realized_regret": 0.05587784767150879,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 29,
+          "train_mse": 0.19537368423408932,
+          "mse": 0.351174074948489,
+          "mae": 0.4656376523866758,
+          "realized_regret": 0.05611409425735474,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 30,
+          "train_mse": 0.19471177733606762,
+          "mse": 0.34105500944368133,
+          "mae": 0.46128580013736264,
+          "realized_regret": 0.08649537324905396,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 31,
+          "train_mse": 0.18802067392402225,
+          "mse": 0.37303278459821426,
+          "mae": 0.48048467548076923,
+          "realized_regret": 0.06372386455535889,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 32,
+          "train_mse": 0.17902593155701954,
+          "mse": 0.35173658567994504,
+          "mae": 0.45826236263736264,
+          "realized_regret": 0.04866702079772949,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 33,
+          "train_mse": 0.176697997616397,
+          "mse": 0.36824773566277474,
+          "mae": 0.46196539105425827,
+          "realized_regret": 0.05632215261459351,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 34,
+          "train_mse": 0.17266683260599772,
+          "mse": 0.3644649939903846,
+          "mae": 0.45976063487293956,
+          "realized_regret": 0.06793440580368042,
+          "realized_optimal_agreement": 0.66,
+          "examples": 100
+        },
+        {
+          "epoch": 35,
+          "train_mse": 0.17365147090620464,
+          "mse": 0.3564158439217033,
+          "mae": 0.46984772063873625,
+          "realized_regret": 0.058897249698638916,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 36,
+          "train_mse": 0.1709180110361841,
+          "mse": 0.37244377790178573,
+          "mae": 0.48830314217032966,
+          "realized_regret": 0.060387332439422604,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 37,
+          "train_mse": 0.16943470789326562,
+          "mse": 0.3605010731456044,
+          "mae": 0.47144588126717035,
+          "realized_regret": 0.04999558687210083,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 38,
+          "train_mse": 0.16795238428645665,
+          "mse": 0.3568898201407967,
+          "mae": 0.4657009679773352,
+          "realized_regret": 0.05244544744491577,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 39,
+          "train_mse": 0.160550639629364,
+          "mse": 0.3600602249313187,
+          "mae": 0.4696246136675824,
+          "realized_regret": 0.05215950727462768,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 40,
+          "train_mse": 0.15824751675128937,
+          "mse": 0.36580008370535716,
+          "mae": 0.46329131610576924,
+          "realized_regret": 0.048495748043060304,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 41,
+          "train_mse": 0.15991667548815408,
+          "mse": 0.36739576536744506,
+          "mae": 0.471146731198489,
+          "realized_regret": 0.05152181386947632,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 42,
+          "train_mse": 0.151540611187617,
+          "mse": 0.3755494934752747,
+          "mae": 0.47218352936126373,
+          "realized_regret": 0.05215950727462768,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 43,
+          "train_mse": 0.16532599540220366,
+          "mse": 0.38583458533653847,
+          "mae": 0.47473252918956044,
+          "realized_regret": 0.04919637203216553,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 44,
+          "train_mse": 0.153568437827958,
+          "mse": 0.39563368174793956,
+          "mae": 0.47285588727678574,
+          "realized_regret": 0.0528601336479187,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 45,
+          "train_mse": 0.14964863790406122,
+          "mse": 0.3970430975274725,
+          "mae": 0.4854711753090659,
+          "realized_regret": 0.053471992015838625,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 46,
+          "train_mse": 0.15026561816533407,
+          "mse": 0.3904450227506868,
+          "mae": 0.4859202438186813,
+          "realized_regret": 0.048495748043060304,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 47,
+          "train_mse": 0.1520876474512948,
+          "mse": 0.37225946514423075,
+          "mae": 0.4824920587225275,
+          "realized_regret": 0.05349782705307007,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 48,
+          "train_mse": 0.14960600720511544,
+          "mse": 0.41548904318337915,
+          "mae": 0.5046304515796703,
+          "realized_regret": 0.06128153085708618,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 49,
+          "train_mse": 0.15528558757570055,
+          "mse": 0.3789783868475275,
+          "mae": 0.4872041337568681,
+          "realized_regret": 0.048022663593292235,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 50,
+          "train_mse": 0.1444293373160892,
+          "mse": 0.4151552197802198,
+          "mae": 0.5083801618303572,
+          "realized_regret": 0.05215950727462768,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        }
+      ]
+    },
+    {
+      "width": 512,
+      "parameters": 520135,
+      "best_epoch": 21,
+      "checkpoint": "models\\c15_w512.pt",
+      "validation": {
+        "mse": 0.32416209864354395,
+        "mae": 0.4466130129635989,
+        "realized_regret": 0.05831191539764404,
+        "realized_optimal_agreement": 0.68,
+        "examples": 100
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_mse": 0.6445403042104509,
+          "mse": 0.5014522235576923,
+          "mae": 0.6107026098901099,
+          "realized_regret": 0.30252728462219236,
+          "realized_optimal_agreement": 0.43,
+          "examples": 100
+        },
+        {
+          "epoch": 2,
+          "train_mse": 0.49000800477133855,
+          "mse": 0.48588188959478024,
+          "mae": 0.610361585679945,
+          "realized_regret": 0.3166632556915283,
+          "realized_optimal_agreement": 0.4,
+          "examples": 100
+        },
+        {
+          "epoch": 3,
+          "train_mse": 0.4524027412467533,
+          "mse": 0.48993780048076924,
+          "mae": 0.600960701407967,
+          "realized_regret": 0.2090945816040039,
+          "realized_optimal_agreement": 0.49,
+          "examples": 100
+        },
+        {
+          "epoch": 4,
+          "train_mse": 0.4403928877247704,
+          "mse": 0.49673051167582416,
+          "mae": 0.5922334306318682,
+          "realized_regret": 0.2393331241607666,
+          "realized_optimal_agreement": 0.56,
+          "examples": 100
+        },
+        {
+          "epoch": 5,
+          "train_mse": 0.428892899884118,
+          "mse": 0.4574423506181319,
+          "mae": 0.5948903889079671,
+          "realized_regret": 0.14311198711395265,
+          "realized_optimal_agreement": 0.57,
+          "examples": 100
+        },
+        {
+          "epoch": 6,
+          "train_mse": 0.4082560004790624,
+          "mse": 0.46198203554258244,
+          "mae": 0.5683628519917583,
+          "realized_regret": 0.1373713755607605,
+          "realized_optimal_agreement": 0.54,
+          "examples": 100
+        },
+        {
+          "epoch": 7,
+          "train_mse": 0.3822918411095937,
+          "mse": 0.42427762276785713,
+          "mae": 0.5486131310096154,
+          "realized_regret": 0.13493279457092286,
+          "realized_optimal_agreement": 0.58,
+          "examples": 100
+        },
+        {
+          "epoch": 8,
+          "train_mse": 0.3466657895512051,
+          "mse": 0.39526128949175826,
+          "mae": 0.515570548592033,
+          "realized_regret": 0.12772308349609374,
+          "realized_optimal_agreement": 0.58,
+          "examples": 100
+        },
+        {
+          "epoch": 9,
+          "train_mse": 0.30715167224407197,
+          "mse": 0.3716952051854396,
+          "mae": 0.5030303056318681,
+          "realized_regret": 0.13629553079605103,
+          "realized_optimal_agreement": 0.59,
+          "examples": 100
+        },
+        {
+          "epoch": 10,
+          "train_mse": 0.27655587951342264,
+          "mse": 0.34820098944024724,
+          "mae": 0.4648608130151099,
+          "realized_regret": 0.11311561107635498,
+          "realized_optimal_agreement": 0.59,
+          "examples": 100
+        },
+        {
+          "epoch": 11,
+          "train_mse": 0.2463307171397739,
+          "mse": 0.3461886804601648,
+          "mae": 0.4529388521634615,
+          "realized_regret": 0.10814125537872314,
+          "realized_optimal_agreement": 0.61,
+          "examples": 100
+        },
+        {
+          "epoch": 12,
+          "train_mse": 0.24106689638561674,
+          "mse": 0.32505316363324177,
+          "mae": 0.444755365728022,
+          "realized_regret": 0.10874078273773194,
+          "realized_optimal_agreement": 0.6,
+          "examples": 100
+        },
+        {
+          "epoch": 13,
+          "train_mse": 0.23247728771633572,
+          "mse": 0.3402288483001374,
+          "mae": 0.45219205013736263,
+          "realized_regret": 0.08818611145019531,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 14,
+          "train_mse": 0.22426310108767616,
+          "mse": 0.340147450206044,
+          "mae": 0.4472397943853022,
+          "realized_regret": 0.09199203014373779,
+          "realized_optimal_agreement": 0.64,
+          "examples": 100
+        },
+        {
+          "epoch": 15,
+          "train_mse": 0.21093062904145982,
+          "mse": 0.3656980168269231,
+          "mae": 0.45163122424450547,
+          "realized_regret": 0.08814887523651123,
+          "realized_optimal_agreement": 0.66,
+          "examples": 100
+        },
+        {
+          "epoch": 16,
+          "train_mse": 0.2122882390022278,
+          "mse": 0.34634686212225274,
+          "mae": 0.46106509701236265,
+          "realized_regret": 0.08280060529708862,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 17,
+          "train_mse": 0.2164118747909864,
+          "mse": 0.3299218320741758,
+          "mae": 0.44872546789148354,
+          "realized_regret": 0.06377992868423461,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 18,
+          "train_mse": 0.1968659703267945,
+          "mse": 0.3615812263907967,
+          "mae": 0.44856697501717036,
+          "realized_regret": 0.0489646315574646,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 19,
+          "train_mse": 0.19228131969769796,
+          "mse": 0.35185257125686814,
+          "mae": 0.4411029575892857,
+          "realized_regret": 0.05314407825469971,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 20,
+          "train_mse": 0.19062969300482008,
+          "mse": 0.34046571299793954,
+          "mae": 0.44602501502403846,
+          "realized_regret": 0.0499302864074707,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 21,
+          "train_mse": 0.1926136435402764,
+          "mse": 0.32416209864354395,
+          "mae": 0.4466130129635989,
+          "realized_regret": 0.05831191539764404,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 22,
+          "train_mse": 0.19662057757377624,
+          "mse": 0.33187736092032966,
+          "mae": 0.45577481112637364,
+          "realized_regret": 0.06369691610336303,
+          "realized_optimal_agreement": 0.66,
+          "examples": 100
+        },
+        {
+          "epoch": 23,
+          "train_mse": 0.17970877935489019,
+          "mse": 0.3336629464285714,
+          "mae": 0.44749337869162087,
+          "realized_regret": 0.03982447624206543,
+          "realized_optimal_agreement": 0.73,
+          "examples": 100
+        },
+        {
+          "epoch": 24,
+          "train_mse": 0.1791220137476921,
+          "mse": 0.33226029146634617,
+          "mae": 0.4440770947802198,
+          "realized_regret": 0.04058349609375,
+          "realized_optimal_agreement": 0.73,
+          "examples": 100
+        },
+        {
+          "epoch": 25,
+          "train_mse": 0.17021608120865292,
+          "mse": 0.3419053914835165,
+          "mae": 0.4375830292754121,
+          "realized_regret": 0.050216224193572995,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 26,
+          "train_mse": 0.17628910375965967,
+          "mse": 0.35064251373626376,
+          "mae": 0.4541102979052198,
+          "realized_regret": 0.04690470218658447,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 27,
+          "train_mse": 0.17317657086584304,
+          "mse": 0.34240770947802196,
+          "mae": 0.46305310997596155,
+          "realized_regret": 0.04835219621658325,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 28,
+          "train_mse": 0.18556254135237799,
+          "mse": 0.3368548999828297,
+          "mae": 0.4544799321771978,
+          "realized_regret": 0.04980843782424927,
+          "realized_optimal_agreement": 0.73,
+          "examples": 100
+        },
+        {
+          "epoch": 29,
+          "train_mse": 0.17749868631362914,
+          "mse": 0.35497501717032964,
+          "mae": 0.4471089672046703,
+          "realized_regret": 0.046145679950714114,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 30,
+          "train_mse": 0.17932126727369097,
+          "mse": 0.32604435310782964,
+          "mae": 0.4352496565934066,
+          "realized_regret": 0.057492349147796634,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 31,
+          "train_mse": 0.16305854863590663,
+          "mse": 0.35948101605425825,
+          "mae": 0.4552315633585165,
+          "realized_regret": 0.046145679950714114,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 32,
+          "train_mse": 0.15467085394594404,
+          "mse": 0.33599708104395604,
+          "mae": 0.4359620643028846,
+          "realized_regret": 0.04952250242233276,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 33,
+          "train_mse": 0.15266757431957456,
+          "mse": 0.35416756095467034,
+          "mae": 0.44642996651785716,
+          "realized_regret": 0.05125593423843384,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 34,
+          "train_mse": 0.14743522822856903,
+          "mse": 0.34788905820741756,
+          "mae": 0.43864191277472525,
+          "realized_regret": 0.04807501077651977,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 35,
+          "train_mse": 0.14715592112806108,
+          "mse": 0.33891102549793956,
+          "mae": 0.44766424493475276,
+          "realized_regret": 0.053133916854858396,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 36,
+          "train_mse": 0.14556414720084931,
+          "mse": 0.34337742530906595,
+          "mae": 0.4514126888736264,
+          "realized_regret": 0.05341985464096069,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 37,
+          "train_mse": 0.13635836233695348,
+          "mse": 0.3424281743646978,
+          "mae": 0.4418529039320055,
+          "realized_regret": 0.04926452398300171,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 38,
+          "train_mse": 0.13983283393912846,
+          "mse": 0.3369797926682692,
+          "mae": 0.43716485662774723,
+          "realized_regret": 0.0509979510307312,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 39,
+          "train_mse": 0.13435091172655422,
+          "mse": 0.35046527300824176,
+          "mae": 0.4554575463598901,
+          "realized_regret": 0.05466494560241699,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 40,
+          "train_mse": 0.13192456901073457,
+          "mse": 0.3499799107142857,
+          "mae": 0.4424715079842033,
+          "realized_regret": 0.050712015628814694,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 41,
+          "train_mse": 0.133999691704909,
+          "mse": 0.3551263092376374,
+          "mae": 0.4464927455357143,
+          "realized_regret": 0.050712015628814694,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 42,
+          "train_mse": 0.12166067494286431,
+          "mse": 0.3632894488324176,
+          "mae": 0.4506402815934066,
+          "realized_regret": 0.050712015628814694,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 43,
+          "train_mse": 0.13654221162199975,
+          "mse": 0.38130697330013735,
+          "mae": 0.4606954842032967,
+          "realized_regret": 0.050712015628814694,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 44,
+          "train_mse": 0.12257584696014723,
+          "mse": 0.36771314817994505,
+          "mae": 0.4531439195570055,
+          "realized_regret": 0.050712015628814694,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 45,
+          "train_mse": 0.11150192519028981,
+          "mse": 0.3787865298763736,
+          "mae": 0.4643561555631868,
+          "realized_regret": 0.052159509658813476,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 46,
+          "train_mse": 0.1177216926548216,
+          "mse": 0.3780240491929945,
+          "mae": 0.4605258520776099,
+          "realized_regret": 0.04995299339294434,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 47,
+          "train_mse": 0.12186548193295797,
+          "mse": 0.3500234375,
+          "mae": 0.446908439217033,
+          "realized_regret": 0.050712015628814694,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 48,
+          "train_mse": 0.11951156033409967,
+          "mse": 0.40035920329670327,
+          "mae": 0.4738682821085165,
+          "realized_regret": 0.053133916854858396,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 49,
+          "train_mse": 0.1193800676945183,
+          "mse": 0.35112509658310437,
+          "mae": 0.4556200420673077,
+          "realized_regret": 0.04995299339294434,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 50,
+          "train_mse": 0.1048391674624549,
+          "mse": 0.40516034941620876,
+          "mae": 0.47851919857486264,
+          "realized_regret": 0.0567099404335022,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        }
+      ]
+    },
+    {
+      "width": 1024,
+      "parameters": 1564103,
+      "best_epoch": 12,
+      "checkpoint": "models\\c15_w1024.pt",
+      "validation": {
+        "mse": 0.3173567135989011,
+        "mae": 0.43742330228365384,
+        "realized_regret": 0.05137798070907593,
+        "realized_optimal_agreement": 0.68,
+        "examples": 100
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_mse": 0.5683835351135995,
+          "mse": 0.611504635989011,
+          "mae": 0.6061931662087912,
+          "realized_regret": 0.23672806739807128,
+          "realized_optimal_agreement": 0.51,
+          "examples": 100
+        },
+        {
+          "epoch": 2,
+          "train_mse": 0.47164550304412844,
+          "mse": 0.5234159726991758,
+          "mae": 0.5939457632211539,
+          "realized_regret": 0.21264519691467285,
+          "realized_optimal_agreement": 0.52,
+          "examples": 100
+        },
+        {
+          "epoch": 3,
+          "train_mse": 0.45063920272721186,
+          "mse": 0.4757510946085165,
+          "mae": 0.6055790049793957,
+          "realized_regret": 0.15111177444458007,
+          "realized_optimal_agreement": 0.53,
+          "examples": 100
+        },
+        {
+          "epoch": 4,
+          "train_mse": 0.42732911467552187,
+          "mse": 0.46187916380494504,
+          "mae": 0.5797354481456044,
+          "realized_regret": 0.11330454349517823,
+          "realized_optimal_agreement": 0.67,
+          "examples": 100
+        },
+        {
+          "epoch": 5,
+          "train_mse": 0.39713048140207924,
+          "mse": 0.4154667539491758,
+          "mae": 0.5628321385645605,
+          "realized_regret": 0.09086592197418213,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 6,
+          "train_mse": 0.3426367797123061,
+          "mse": 0.38446703296703294,
+          "mae": 0.5069981327266484,
+          "realized_regret": 0.07081804752349853,
+          "realized_optimal_agreement": 0.65,
+          "examples": 100
+        },
+        {
+          "epoch": 7,
+          "train_mse": 0.29176582203971013,
+          "mse": 0.32765597098214283,
+          "mae": 0.4730348343063187,
+          "realized_regret": 0.08091816902160645,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 8,
+          "train_mse": 0.2726331020726098,
+          "mse": 0.39909730211195055,
+          "mae": 0.47559229052197804,
+          "realized_regret": 0.08485382556915283,
+          "realized_optimal_agreement": 0.62,
+          "examples": 100
+        },
+        {
+          "epoch": 9,
+          "train_mse": 0.28408462999595535,
+          "mse": 0.3720406292925824,
+          "mae": 0.4672614182692308,
+          "realized_regret": 0.08626853704452514,
+          "realized_optimal_agreement": 0.67,
+          "examples": 100
+        },
+        {
+          "epoch": 10,
+          "train_mse": 0.23470862083964877,
+          "mse": 0.33094369205013735,
+          "mae": 0.4452163354223901,
+          "realized_regret": 0.05737550020217896,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 11,
+          "train_mse": 0.22452605459425184,
+          "mse": 0.3321629142342033,
+          "mae": 0.4404675802712912,
+          "realized_regret": 0.05814427614212036,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 12,
+          "train_mse": 0.2220808556344774,
+          "mse": 0.3173567135989011,
+          "mae": 0.43742330228365384,
+          "realized_regret": 0.05137798070907593,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 13,
+          "train_mse": 0.21265413257810806,
+          "mse": 0.3361687521462912,
+          "mae": 0.4428760409512363,
+          "realized_regret": 0.04820791482925415,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 14,
+          "train_mse": 0.20806076685587566,
+          "mse": 0.32870619419642855,
+          "mae": 0.4382140388907967,
+          "realized_regret": 0.044265048503875734,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 15,
+          "train_mse": 0.19136137468947303,
+          "mse": 0.3558732722355769,
+          "mae": 0.4449899446256868,
+          "realized_regret": 0.05402247190475464,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 16,
+          "train_mse": 0.19290871037377252,
+          "mse": 0.33982449776785717,
+          "mae": 0.46101898394574176,
+          "realized_regret": 0.04980930209159851,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 17,
+          "train_mse": 0.1983904359738032,
+          "mse": 0.322291756095467,
+          "mae": 0.44091722827953295,
+          "realized_regret": 0.04863548517227173,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 18,
+          "train_mse": 0.17624821136395136,
+          "mse": 0.3513114268543956,
+          "mae": 0.4416049536401099,
+          "realized_regret": 0.05034799337387085,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 19,
+          "train_mse": 0.172634544008308,
+          "mse": 0.350665768801511,
+          "mae": 0.44590828897664836,
+          "realized_regret": 0.04716707229614258,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 20,
+          "train_mse": 0.16778219527668423,
+          "mse": 0.33463872553228025,
+          "mae": 0.44553451236263736,
+          "realized_regret": 0.05022917509078979,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 21,
+          "train_mse": 0.17203461209932963,
+          "mse": 0.325905520260989,
+          "mae": 0.44752930760645604,
+          "realized_regret": 0.05022917509078979,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 22,
+          "train_mse": 0.17368311375379564,
+          "mse": 0.32504901055975277,
+          "mae": 0.43964000257554947,
+          "realized_regret": 0.05083083391189575,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 23,
+          "train_mse": 0.15889773978127372,
+          "mse": 0.32397209821428574,
+          "mae": 0.43666868775755496,
+          "realized_regret": 0.049097402095794676,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 24,
+          "train_mse": 0.1521034183104833,
+          "mse": 0.34086966646634614,
+          "mae": 0.44395154747596155,
+          "realized_regret": 0.05023893117904663,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 25,
+          "train_mse": 0.14305233385827806,
+          "mse": 0.345172121823489,
+          "mae": 0.4426582245879121,
+          "realized_regret": 0.050712015628814694,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 26,
+          "train_mse": 0.1465043768617842,
+          "mse": 0.3321239483173077,
+          "mae": 0.4449388199690934,
+          "realized_regret": 0.04704825401306152,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 27,
+          "train_mse": 0.1450938975148731,
+          "mse": 0.3530403932005495,
+          "mae": 0.46015257984203295,
+          "realized_regret": 0.050712015628814694,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 28,
+          "train_mse": 0.13863738778564666,
+          "mse": 0.35330406507554946,
+          "mae": 0.44985149811126374,
+          "realized_regret": 0.05023893117904663,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 29,
+          "train_mse": 0.14704323834843105,
+          "mse": 0.3738925995879121,
+          "mae": 0.45391978236607144,
+          "realized_regret": 0.05023893117904663,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 30,
+          "train_mse": 0.13753953473435507,
+          "mse": 0.3653245836195055,
+          "mae": 0.4688387169471154,
+          "realized_regret": 0.06037437915802002,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 31,
+          "train_mse": 0.14004333151711357,
+          "mse": 0.35922555374313186,
+          "mae": 0.4565663311298077,
+          "realized_regret": 0.048505499362945556,
+          "realized_optimal_agreement": 0.72,
+          "examples": 100
+        },
+        {
+          "epoch": 32,
+          "train_mse": 0.12144406302107705,
+          "mse": 0.3467841367616758,
+          "mae": 0.44269516225961536,
+          "realized_regret": 0.05215950727462768,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 33,
+          "train_mse": 0.11808828896946377,
+          "mse": 0.34249368990384615,
+          "mae": 0.44250838126717035,
+          "realized_regret": 0.050712015628814694,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 34,
+          "train_mse": 0.11216019388702181,
+          "mse": 0.34686113495879123,
+          "mae": 0.4511847956730769,
+          "realized_regret": 0.05450342893600464,
+          "realized_optimal_agreement": 0.71,
+          "examples": 100
+        },
+        {
+          "epoch": 35,
+          "train_mse": 0.1049328116575877,
+          "mse": 0.38209605726304946,
+          "mae": 0.47406649210164836,
+          "realized_regret": 0.05816786766052246,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 36,
+          "train_mse": 0.1058154032462173,
+          "mse": 0.3811085916037088,
+          "mae": 0.4624787302541209,
+          "realized_regret": 0.05892688751220703,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 37,
+          "train_mse": 0.09772729174958335,
+          "mse": 0.3550460379464286,
+          "mae": 0.4547069668612637,
+          "realized_regret": 0.05989086389541626,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 38,
+          "train_mse": 0.1021200296945042,
+          "mse": 0.3620084241929945,
+          "mae": 0.46366260302197804,
+          "realized_regret": 0.07204042911529542,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 39,
+          "train_mse": 0.10482528954744338,
+          "mse": 0.3859634915865385,
+          "mae": 0.47200794127747253,
+          "realized_regret": 0.06670971632003785,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 40,
+          "train_mse": 0.08636531114578247,
+          "mse": 0.37725006438873626,
+          "mae": 0.46409494119162087,
+          "realized_regret": 0.05753086566925049,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 41,
+          "train_mse": 0.08600857754548391,
+          "mse": 0.3773996823489011,
+          "mae": 0.46686916208791207,
+          "realized_regret": 0.062107810974121096,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 42,
+          "train_mse": 0.08888490683502621,
+          "mse": 0.3862428850446429,
+          "mae": 0.47632003348214286,
+          "realized_regret": 0.0717544937133789,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 43,
+          "train_mse": 0.10415544643998147,
+          "mse": 0.4247169471153846,
+          "mae": 0.4985033911401099,
+          "realized_regret": 0.06355530261993408,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 44,
+          "train_mse": 0.09017178315255377,
+          "mse": 0.4233934366414835,
+          "mae": 0.47904598428914835,
+          "realized_regret": 0.0674899959564209,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 45,
+          "train_mse": 0.089518756767114,
+          "mse": 0.4012722355769231,
+          "mae": 0.4853509615384615,
+          "realized_regret": 0.06134878873825073,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 46,
+          "train_mse": 0.08733039047982957,
+          "mse": 0.3958808379120879,
+          "mae": 0.4779417281936813,
+          "realized_regret": 0.08049760103225707,
+          "realized_optimal_agreement": 0.68,
+          "examples": 100
+        },
+        {
+          "epoch": 47,
+          "train_mse": 0.0869173151254654,
+          "mse": 0.3871037839114011,
+          "mae": 0.47563223300137364,
+          "realized_regret": 0.06997719764709473,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        },
+        {
+          "epoch": 48,
+          "train_mse": 0.07428503400749631,
+          "mse": 0.40222232357486265,
+          "mae": 0.4809043398008242,
+          "realized_regret": 0.06673097848892212,
+          "realized_optimal_agreement": 0.69,
+          "examples": 100
+        },
+        {
+          "epoch": 49,
+          "train_mse": 0.07743638443036212,
+          "mse": 0.3944516762534341,
+          "mae": 0.4743051274896978,
+          "realized_regret": 0.07974805593490601,
+          "realized_optimal_agreement": 0.67,
+          "examples": 100
+        },
+        {
+          "epoch": 50,
+          "train_mse": 0.06660801539818446,
+          "mse": 0.3874620321085165,
+          "mae": 0.4689781507554945,
+          "realized_regret": 0.06604250431060792,
+          "realized_optimal_agreement": 0.7,
+          "examples": 100
+        }
+      ]
+    }
+  ],
+  "best_width": 1024
+}
