@@ -3,6 +3,8 @@
 
 Run: python3 election_simulator.py
 Or:  python3 election_simulator.py -n 10000 -t 4 -c 10 --seed 42 -o elections.json
+One voter per election is reserved for an uncast ballot. n_voters includes
+that voter; final_counts includes ordinary voters only.
 No third-party dependencies required.
 """
 import argparse
@@ -16,6 +18,8 @@ SEATS = 3
 MIN_VOTERS = 5
 MAX_VOTERS = 20
 DISTANCE_DECAY = 1.0  # Larger values favor ideologically closer candidates.
+UTILITY_DECAY = 0.5  # Utility decreases with true preference rank.
+MAX_OBSERVED_VOTERS = MAX_VOTERS - 1  # Reserve one voter for the agent.
 
 
 def generate_prior(rng, n_candidates=DEFAULT_CANDIDATES):
@@ -38,8 +42,8 @@ def weighted_choice(rng, candidates, weights):
     return candidates[-1]  # Floating-point endpoint fallback.
 
 
-def generate_ballot(rng, prior):
-    """Return the top three candidates of a single-peaked preference ranking.
+def generate_ranking(rng, prior, length):
+    """Generate a prefix of a strict single-peaked preference ranking.
 
     The axis has n equally spaced candidate positions, indexed 0 to n-1. The prior gives
     each candidate's probability of being the voter's favorite (peak).
@@ -50,11 +54,13 @@ def generate_ballot(rng, prior):
     n_candidates = len(prior)
     if n_candidates < SEATS:
         raise ValueError('Number of candidates must be at least 3')
+    if not 1 <= length <= n_candidates:
+        raise ValueError('Invalid ranking length')
     peak = weighted_choice(rng, list(range(n_candidates)), prior)
     ballot = [peak]
     left = right = peak
 
-    while len(ballot) < SEATS:
+    while len(ballot) < length:
         eligible = []
         if left > 0:
             eligible.append(left - 1)
@@ -74,6 +80,26 @@ def generate_ballot(rng, prior):
     return ballot
 
 
+
+def generate_ballot(rng, prior):
+    """Return the sincere top three candidates of an ordinary voter."""
+    return generate_ranking(rng, prior, SEATS)
+
+
+def generate_true_utility(rng, prior):
+    """Sample the agent's full strict single-peaked ranking and assign utilities.
+
+    The agent is drawn from the same peak distribution as ordinary voters.
+    Utility is indexed by candidate, not rank, and is not a probability.
+    The agent's ballot is not generated or included in either tally.
+    """
+    ranking = generate_ranking(rng, prior, len(prior))
+    utility = [0.0] * len(prior)
+    for rank, candidate in enumerate(ranking):
+        utility[candidate] = math.exp(-UTILITY_DECAY * rank)
+    return utility
+
+
 def tally(ballots, voter_indices, n_candidates=DEFAULT_CANDIDATES):
     counts = [0] * n_candidates
     for voter in voter_indices:
@@ -83,26 +109,28 @@ def tally(ballots, voter_indices, n_candidates=DEFAULT_CANDIDATES):
 
 
 def simulate_election(rng, observed_voters, n_candidates=DEFAULT_CANDIDATES):
-    if not 0 <= observed_voters <= MAX_VOTERS:
-        raise ValueError('observed_voters must be between 0 and 20')
-    n = rng.randint(max(MIN_VOTERS, observed_voters), MAX_VOTERS)
+    if not 0 <= observed_voters <= MAX_OBSERVED_VOTERS:
+        raise ValueError('observed_voters must be between 0 and 19')
+    n = rng.randint(max(MIN_VOTERS, observed_voters + 1), MAX_VOTERS)
     prior = generate_prior(rng, n_candidates)
-    ballots = [generate_ballot(rng, prior) for _ in range(n)]
-    live_order = list(range(n))
+    true_utility = generate_true_utility(rng, prior)
+    ballots = [generate_ballot(rng, prior) for _ in range(n - 1)]
+    live_order = list(range(n - 1))
     rng.shuffle(live_order)
     return {
         'n_voters': n,
         'prior': prior,
+        'true_utility': true_utility,
         'live_counts': tally(ballots, live_order[:observed_voters], n_candidates),
-        'final_counts': tally(ballots, range(n), n_candidates),
+        'final_counts': tally(ballots, range(n - 1), n_candidates),
     }
 
 
 def generate_dataset(n_elections, observed_voters, seed=None, n_candidates=DEFAULT_CANDIDATES):
     if n_elections < 1:
         raise ValueError('Number of elections must be positive')
-    if not 0 <= observed_voters <= MAX_VOTERS:
-        raise ValueError('observed_voters must be between 0 and 20')
+    if not 0 <= observed_voters <= MAX_OBSERVED_VOTERS:
+        raise ValueError('observed_voters must be between 0 and 19')
     if n_candidates < SEATS:
         raise ValueError('Number of candidates must be at least 3')
     rng = random.Random(seed)
@@ -124,23 +152,23 @@ def prompt_int(message, minimum, maximum=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('-n', '--elections', type=int, help='Number of elections')
-    parser.add_argument('-t', '--observed-voters', type=int, help='Number of live ballots observed (0–20)')
+    parser.add_argument('-t', '--observed-voters', type=int, help='Number of ordinary live ballots observed (0–19)')
     parser.add_argument('-c', '--candidates', type=int, help='Number of candidates (at least 3; default 6 for non-interactive runs)')
     parser.add_argument('--seed', type=int, default=None, help='Optional seed for reproducibility')
     parser.add_argument('-o', '--output', type=Path, default=Path('elections.json'), help='Output JSON path')
     args = parser.parse_args()
     n = args.elections if args.elections is not None else prompt_int('Number of elections: ', 1)
-    t = args.observed_voters if args.observed_voters is not None else prompt_int('Number of voters to observe at time t (0–20): ', 0, MAX_VOTERS)
+    t = args.observed_voters if args.observed_voters is not None else prompt_int('Number of voters to observe at time t (0–19): ', 0, MAX_OBSERVED_VOTERS)
     c = args.candidates
     if c is None:
         c = (DEFAULT_CANDIDATES if args.elections is not None and args.observed_voters is not None
              else prompt_int('Number of candidates (at least 3): ', SEATS))
     if c < SEATS:
         parser.error('candidates must be at least 3')
-    if n < 1 or not 0 <= t <= MAX_VOTERS:
-        parser.error('elections must be positive and observed-voters must be between 0 and 20')
-    if t > MIN_VOTERS:
-        print(f'Note: voter pool sizes will range from {t} to {MAX_VOTERS}.')
+    if n < 1 or not 0 <= t <= MAX_OBSERVED_VOTERS:
+        parser.error('elections must be positive and observed-voters must be between 0 and 19')
+    if t + 1 > MIN_VOTERS:
+        print(f'Note: voter pool sizes will range from {t + 1} to {MAX_VOTERS}, including the agent.')
     data = generate_dataset(n, t, args.seed, c)
     with args.output.open('w', encoding='utf-8') as f:
         f.write('[\n')
