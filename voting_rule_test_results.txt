@@ -1,0 +1,24 @@
+Testing av
+{
+  "mse": 0.18792998112572565,
+  "mae": 0.3527589569091797,
+  "realized_regret": 0.0004388889018446207,
+  "realized_optimal_agreement": 0.9985,
+  "examples": 2000
+}
+Testing pav
+{
+  "mse": 0.14810727500915527,
+  "mae": 0.3097961150275336,
+  "realized_regret": 0.07038647210597992,
+  "realized_optimal_agreement": 0.8385,
+  "examples": 2000
+}
+Testing phragmen
+{
+  "mse": 0.23618230544196234,
+  "mae": 0.4148582583533393,
+  "realized_regret": 0.0535,
+  "realized_optimal_agreement": 0.9465,
+  "examples": 2000
+}

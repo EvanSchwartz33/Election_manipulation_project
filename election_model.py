@@ -1,13 +1,10 @@
-"""Train/test an MLP on synthetic three-seat election simulations.
+"""Train/test an MLP on synthetic approval elections and external gain labels.
 
-Input JSON: a list of elections from election_simulator.py.
-Each has n_voters, prior, live_counts, true_utility, final_counts
-(ordinary voters only). Optional ballot_utilities overrides calculated targets.
-Ballot order: itertools.combinations(range(C), 3), zero-based candidate indices.
-Only observable fields are model inputs. Utilities are regression targets.
+JSON from partner simulator: n_voters counts ordinary voters only.
+Label folder from make_labels.py: meta.json, ballots.npy, sincere.npy,
+and one gain array per voting rule. Only observable fields enter the MLP.
 """
 import argparse
-import itertools
 import json
 import math
 from pathlib import Path
@@ -17,110 +14,100 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset, random_split
 
+from utility_labels import RULES, ballot_list
+
 SEATS = 3
 VOTER_SCALE = 20.0
 DEFAULT_WIDTHS = [16, 32, 64, 128, 256, 512, 1024]
 
 
-def enumerate_ballots(n_candidates):
-    if n_candidates < SEATS:
-        raise ValueError("At least three candidates are required")
-    return np.asarray(list(itertools.combinations(range(n_candidates), SEATS)), dtype=np.int64)
-
-
-def committee_utility(winners, true_utility):
-    """Temporary additive utility. Replace here to use another committee rule.
-
-    winners: (number_of_ballots, 3) integer array of winning indices.
-    true_utility: (number_of_candidates,) float array.
-    Return one scalar utility for every row of winners.
-    """
-    return true_utility[winners].sum(axis=1)
-
-
-def calculate_ballot_utilities(final_counts, true_utility, ballots):
-    """Counterfactual realized utility for each ballot, using hidden final counts.
-
-    final_counts excludes the experimental voter. Add their ballot exactly once.
-    Stable descending sorting resolves equal scores in favor of lower indices.
-    """
-    counts = np.asarray(final_counts, dtype=np.int64)
-    utility = np.asarray(true_utility, dtype=np.float64)
-    scores = np.broadcast_to(counts, (len(ballots), len(counts))).copy()
-    scores[np.arange(len(ballots))[:, None], ballots] += 1
-    winners = np.argsort(-scores, axis=1, kind="stable")[:, :SEATS]
-    return committee_utility(winners, utility)
-
-
-def encode_inputs(election, voter_scale=VOTER_SCALE):
-    """The only information visible to the network (3*C + 1 features)."""
+def encode_inputs(election, sincere, voter_scale=VOTER_SCALE):
+    """Features: ordinary-voter count, prior, live counts, sincere approval mask."""
     return np.asarray([
         election["n_voters"] / voter_scale,
         *election["prior"],
         *(v / voter_scale for v in election["live_counts"]),
-        *election["true_utility"],
+        *sincere,
     ], dtype=np.float32)
 
 
-def load_dataset(path, voter_scale=VOTER_SCALE, expected_candidates=None):
-    """One fixed candidate count per file; no metadata required."""
+def load_dataset(path, labels_dir, rule, voter_scale=VOTER_SCALE,
+                 expected_candidates=None, expected_max_approvals=None):
+    if rule not in RULES:
+        raise ValueError(f"Unknown rule: {rule}")
     with Path(path).open(encoding="utf-8") as f:
         elections = json.load(f)
     if not isinstance(elections, list) or not elections:
         raise ValueError("Expected a nonempty JSON array of elections")
+    folder = Path(labels_dir)
+    meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
     c = len(elections[0]["prior"])
+    L = meta["max_approvals"]
+    if meta["m"] != c or meta["n_elections"] != len(elections):
+        raise ValueError("Label metadata does not match election file")
+    if meta["seats"] != SEATS or L != SEATS:
+        raise ValueError("This simulator/model requires three seats and three ordinary approvals")
     if expected_candidates is not None and c != expected_candidates:
-        raise ValueError(f"Expected {expected_candidates} candidates; dataset has {c}")
-    ballots = enumerate_ballots(c)
-    X = np.empty((len(elections), 3*c + 1), dtype=np.float32)
-    y = np.empty((len(elections), len(ballots)), dtype=np.float32)
-    external = ["ballot_utilities" in e for e in elections]
-    if any(external) and not all(external):
-        raise ValueError("Use ballot_utilities for all entries or none (avoid mixing utility definitions)")
+        raise ValueError("Candidate count differs from checkpoint")
+    if expected_max_approvals is not None and L != expected_max_approvals:
+        raise ValueError("Maximum approvals differs from checkpoint")
+    if rule not in meta["rules"]:
+        raise ValueError(f"Rule {rule} missing from label metadata")
+    ballots = np.load(folder / "ballots.npy", allow_pickle=False)
+    if not np.array_equal(ballots, ballot_list(c, L)) or len(ballots) != meta["n_ballots"]:
+        raise ValueError("Unexpected ballot-column ordering or count")
+    sincere_ids = np.load(folder / "sincere.npy", allow_pickle=False)
+    N = len(elections)
+    if (sincere_ids.shape != (N,) or sincere_ids.dtype.kind not in "iu" or
+        np.any(sincere_ids < 0) or np.any(sincere_ids >= len(ballots))):
+        raise ValueError("Invalid sincere ballot indices")
+    sincere = ballots[sincere_ids]
+    if (np.any(sincere.sum(axis=1) != L) or
+        any(np.ptp(np.flatnonzero(row)) != L - 1 for row in sincere)):
+        raise ValueError("Sincere ballots must be contiguous and have three approvals")
+    y = np.load(folder / f"{rule}.npy", mmap_mode="r", allow_pickle=False)
+    if y.shape != (N, len(ballots)) or not np.isfinite(y).all():
+        raise ValueError("Invalid gain label matrix")
+    if not np.allclose(y[np.arange(N), sincere_ids], 0, atol=1e-6):
+        raise ValueError("Sincere ballot gains must be zero")
+    X = np.empty((N, 3*c + 1), dtype=np.float32)
     for i, e in enumerate(elections):
         try:
-            for field in ("prior", "live_counts", "true_utility", "final_counts"):
+            for field in ("prior", "live_counts", "final_counts"):
                 if len(e[field]) != c:
                     raise ValueError(f"{field} has wrong candidate count")
             n = e["n_voters"]
             live = np.asarray(e["live_counts"], dtype=np.float64)
             final = np.asarray(e["final_counts"], dtype=np.float64)
-            if (not isinstance(n, int) or n < 1 or
+            if (not isinstance(n, int) or not 1 <= n <= 20 or
                 not np.isfinite(live).all() or not np.isfinite(final).all() or
-                np.any(live < 0) or np.any(final < live) or np.any(final > n-1) or
+                np.any(live < 0) or np.any(final < live) or np.any(final > n) or
                 np.any(live != np.floor(live)) or np.any(final != np.floor(final)) or
-                final.sum() != SEATS*(n-1) or live.sum() % SEATS != 0 or
-                np.any(live > live.sum()/SEATS)):
-                raise ValueError("Invalid tallies; final_counts must exclude exactly one voter")
+                final.sum() != L*n or live.sum() % L != 0 or
+                np.any(live > live.sum()/L)):
+                raise ValueError("Invalid tallies; n_voters must count ordinary voters only")
             p = np.asarray(e["prior"], dtype=np.float64)
-            if np.any(p < 0) or not np.isclose(p.sum(), 1.0):
+            if not np.isfinite(p).all() or np.any(p < 0) or not np.isclose(p.sum(), 1.0):
                 raise ValueError("prior must be a probability distribution")
-            X[i] = encode_inputs(e, voter_scale)
-            if external[i]:
-                target = np.asarray(e["ballot_utilities"], dtype=np.float64)
-            else:
-                target = calculate_ballot_utilities(e["final_counts"], e["true_utility"], ballots)
-            if target.shape != (len(ballots),):
-                raise ValueError(f"Expected {len(ballots)} ballot utilities in lexicographic order")
-            y[i] = target
-            if not np.isfinite(X[i]).all() or not np.isfinite(y[i]).all():
-                raise ValueError("Non-finite input or target")
+            X[i] = encode_inputs(e, sincere[i], voter_scale)
         except (ValueError, KeyError, TypeError) as exc:
             raise ValueError(f"Election {i}: {exc}") from exc
-    return TensorDataset(torch.from_numpy(X), torch.from_numpy(y)), c, ("external" if all(external) else "calculated")
+    # Copy the labels into writable float32 storage for PyTorch.
+    return TensorDataset(torch.from_numpy(X), torch.from_numpy(np.array(y, dtype=np.float32))), c, L
 
 
 class ElectionMLP(nn.Module):
-    def __init__(self, n_candidates, width=128):
+    def __init__(self, n_candidates, width=128, max_approvals=3):
         super().__init__()
         self.n_candidates = n_candidates
         self.width = width
+        self.max_approvals = max_approvals
         self.net = nn.Sequential(
             nn.Linear(3*n_candidates + 1, width),
             nn.ReLU(),
             nn.Linear(width, width),
             nn.ReLU(),
-            nn.Linear(width, math.comb(n_candidates, SEATS)),
+            nn.Linear(width, sum(math.comb(n_candidates, r) for r in range(max_approvals + 1))),
         )
 
     def forward(self, x):
@@ -144,7 +131,7 @@ def train_epoch(model, loader, optimizer, device):
 
 @torch.no_grad()
 def evaluate(model, loader, device):
-    """Same evaluator for validation and independent testing. Metrics use raw utilities."""
+    """Same evaluator for validation and independent testing. Metrics use realized gains."""
     model.eval()
     squared = absolute = regret = optimal = 0.0
     n_values = n_examples = 0
@@ -178,14 +165,14 @@ def get_device(name):
     return torch.device("cpu")
 
 
-def train(data_path, widths, epochs=50, batch_size=64, lr=0.001,
+def train(data_path, labels_dir, rule, widths, epochs=50, batch_size=64, lr=0.001,
           val_fraction=0.1, seed=42, output_dir="models", device="auto"):
     """Train a width sweep on a common split; retain best validation-MSE checkpoint."""
     if not widths or min(widths) < 1 or epochs < 1 or batch_size < 1 or lr <= 0:
         raise ValueError("Widths, epochs, batch size and learning rate must be positive")
     if not 0 < val_fraction < 1:
         raise ValueError("Validation fraction must be between zero and one")
-    dataset, c, target_source = load_dataset(data_path)
+    dataset, c, L = load_dataset(data_path, labels_dir, rule)
     if len(dataset) < 2:
         raise ValueError("At least two elections are needed for training and validation")
     n_val = max(1, min(len(dataset)-1, round(len(dataset)*val_fraction)))
@@ -194,21 +181,21 @@ def train(data_path, widths, epochs=50, batch_size=64, lr=0.001,
     dev = get_device(device)
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
-    print(f"Device: {dev}; candidates: {c}; input: {3*c+1}; output: {math.comb(c,3)}")
-    print(f"Train: {len(train_set)}; validation: {len(val_set)}; target source: {target_source}")
+    print(f"Device: {dev}; candidates: {c}; input: {3*c+1}; output: {sum(math.comb(c,r) for r in range(L+1))}")
+    print(f"Train: {len(train_set)}; validation: {len(val_set)}; rule: {rule}")
     val_loader = DataLoader(val_set, batch_size=batch_size, shuffle=False)
     summary = []
     for width in widths:
         torch.manual_seed(seed)
         train_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True,
                                   generator=torch.Generator().manual_seed(seed))
-        model = ElectionMLP(c, width).to(dev)
+        model = ElectionMLP(c, width, L).to(dev)
         optimizer = torch.optim.Adam(model.parameters(), lr=lr)
         best = float("inf")
         best_metrics = None
         best_epoch = None
         history = []
-        checkpoint = output / f"c{c}_w{width}.pt"
+        checkpoint = output / f"{rule}_c{c}_w{width}.pt"
         params = sum(p.numel() for p in model.parameters())
         for epoch in range(1, epochs+1):
             train_mse = train_epoch(model, train_loader, optimizer, dev)
@@ -222,33 +209,34 @@ def train(data_path, widths, epochs=50, batch_size=64, lr=0.001,
                 best_epoch = epoch
                 torch.save({"model_state_dict": model.state_dict(), "n_candidates": c,
                             "width": width, "voter_scale": VOTER_SCALE,
-                            "target_source": target_source, "best_epoch": epoch}, checkpoint)
+                            "rule": rule, "max_approvals": L, "best_epoch": epoch}, checkpoint)
             print(f"width={width:4d} epoch={epoch:3d} train_mse={train_mse:.6f} val_mse={metrics['mse']:.6f}")
         result = {"width": width, "parameters": params, "best_epoch": best_epoch,
                   "checkpoint": str(checkpoint), "validation": best_metrics,
                   "history": history}
         summary.append(result)
     best_model = min(summary, key=lambda r: r["validation"]["mse"])
-    with (output / f"c{c}_training_results.json").open("w", encoding="utf-8") as f:
+    with (output / f"{rule}_c{c}_training_results.json").open("w", encoding="utf-8") as f:
         json.dump({"n_candidates": c, "train_examples": len(train_set), "validation_examples": len(val_set),
                    "seed": seed, "learning_rate": lr, "batch_size": batch_size,
-                   "epochs": epochs, "target_source": target_source, "models": summary,
+                   "epochs": epochs, "rule": rule, "max_approvals": L, "models": summary,
                    "best_width": best_model["width"]}, f, indent=2, allow_nan=False)
     print(f"Best validation MSE: width={best_model['width']} ({best_model['validation']['mse']:.6f})")
     return summary
 
 
-def test(model_path, data_path, batch_size=64, device="auto"):
+def test(model_path, data_path, labels_dir, batch_size=64, device="auto"):
     """Evaluate a saved checkpoint on a separate JSON dataset; no parameter updates."""
     if batch_size < 1:
         raise ValueError("Batch size must be positive")
     dev = get_device(device)
     checkpoint = torch.load(model_path, map_location=dev, weights_only=True)
-    dataset, c, target_source = load_dataset(data_path, checkpoint["voter_scale"],
-                                             checkpoint["n_candidates"])
-    if target_source != checkpoint["target_source"]:
-        print("Warning: test target source differs from training; verify identical utility definitions.")
-    model = ElectionMLP(c, checkpoint["width"]).to(dev)
+    if "rule" not in checkpoint or "max_approvals" not in checkpoint:
+        raise ValueError("Old utility checkpoint; train a new gain model first")
+    dataset, c, L = load_dataset(data_path, labels_dir, checkpoint["rule"],
+                                 checkpoint["voter_scale"], checkpoint["n_candidates"],
+                                 checkpoint["max_approvals"])
+    model = ElectionMLP(c, checkpoint["width"], L).to(dev)
     model.load_state_dict(checkpoint["model_state_dict"])
     metrics = evaluate(model, DataLoader(dataset, batch_size=batch_size, shuffle=False), dev)
     print(json.dumps(metrics, indent=2))
@@ -260,6 +248,8 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     p = commands.add_parser("train", help="Train one or more widths")
     p.add_argument("--data", required=True)
+    p.add_argument("--labels", required=True, help="Label folder from make_labels.py")
+    p.add_argument("--rule", choices=RULES, required=True)
     p.add_argument("--widths", nargs="+", type=int, default=DEFAULT_WIDTHS)
     p.add_argument("--epochs", type=int, default=50)
     p.add_argument("--batch-size", type=int, default=64)
@@ -270,15 +260,16 @@ def main():
     p.add_argument("--device", default="auto")
     p = commands.add_parser("test", help="Evaluate a checkpoint on a separate dataset")
     p.add_argument("--data", required=True)
+    p.add_argument("--labels", required=True, help="Label folder for the test JSON")
     p.add_argument("--model", required=True)
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--device", default="auto")
     args = parser.parse_args()
     if args.command == "train":
-        train(args.data, args.widths, args.epochs, args.batch_size, args.lr,
+        train(args.data, args.labels, args.rule, args.widths, args.epochs, args.batch_size, args.lr,
               args.val_fraction, args.seed, args.output_dir, args.device)
     else:
-        test(args.model, args.data, args.batch_size, args.device)
+        test(args.model, args.data, args.labels, args.batch_size, args.device)
 
 
 if __name__ == "__main__":
