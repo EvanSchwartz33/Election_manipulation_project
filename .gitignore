@@ -30,3 +30,5 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+# Generated datasets and labels
+/data/
