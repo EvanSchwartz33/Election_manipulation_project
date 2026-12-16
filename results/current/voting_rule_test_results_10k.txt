@@ -1,0 +1,24 @@
+Testing av on 10,000 elections
+{
+  "mse": 0.19443135549757215,
+  "mae": 0.35795425686306426,
+  "realized_regret": 0.0008740476332604885,
+  "realized_optimal_agreement": 0.9981,
+  "examples": 10000
+}
+Testing pav on 10,000 elections
+{
+  "mse": 0.14696979446411132,
+  "mae": 0.30853633359273275,
+  "realized_regret": 0.0672967247068882,
+  "realized_optimal_agreement": 0.8453,
+  "examples": 10000
+}
+Testing phragmen on 10,000 elections
+{
+  "mse": 0.22969675880008272,
+  "mae": 0.40902821723090277,
+  "realized_regret": 0.055,
+  "realized_optimal_agreement": 0.945,
+  "examples": 10000
+}

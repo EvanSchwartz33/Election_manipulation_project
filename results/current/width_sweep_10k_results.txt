@@ -1,0 +1,192 @@
+Testing av | Width 16
+{
+  "mse": 0.17846370667351616,
+  "mae": 0.345192707824707,
+  "realized_regret": 0.0060198810964822765,
+  "realized_optimal_agreement": 0.985,
+  "examples": 10000
+}
+Testing av | Width 32
+{
+  "mse": 0.16901068038940428,
+  "mae": 0.3295090007781982,
+  "realized_regret": 0.001883333370834589,
+  "realized_optimal_agreement": 0.9957,
+  "examples": 10000
+}
+Testing av | Width 64
+{
+  "mse": 0.16571676644219294,
+  "mae": 0.3268249683380127,
+  "realized_regret": 0.002029642878472805,
+  "realized_optimal_agreement": 0.9949,
+  "examples": 10000
+}
+Testing av | Width 128
+{
+  "mse": 0.16637618208991156,
+  "mae": 0.3286184044731988,
+  "realized_regret": 0.0027528571631759407,
+  "realized_optimal_agreement": 0.9923,
+  "examples": 10000
+}
+Testing av | Width 256
+{
+  "mse": 0.16628873850504558,
+  "mae": 0.3254333169725206,
+  "realized_regret": 0.0027238095700740815,
+  "realized_optimal_agreement": 0.9916,
+  "examples": 10000
+}
+Testing av | Width 512
+{
+  "mse": 0.16666687274509007,
+  "mae": 0.3263280833350288,
+  "realized_regret": 0.001560952402278781,
+  "realized_optimal_agreement": 0.9953,
+  "examples": 10000
+}
+Testing av | Width 1024
+{
+  "mse": 0.16628547473483615,
+  "mae": 0.3234942051357693,
+  "realized_regret": 0.002001309559121728,
+  "realized_optimal_agreement": 0.9931,
+  "examples": 10000
+}
+Testing av | Width 2048
+{
+  "mse": 0.1667394475301107,
+  "mae": 0.3228445293850369,
+  "realized_regret": 0.001356785743497312,
+  "realized_optimal_agreement": 0.9947,
+  "examples": 10000
+}
+Testing pav | Width 16
+{
+  "mse": 0.13965924886067707,
+  "mae": 0.3138695790184869,
+  "realized_regret": 0.06174894995689392,
+  "realized_optimal_agreement": 0.8571,
+  "examples": 10000
+}
+Testing pav | Width 32
+{
+  "mse": 0.13830091239081488,
+  "mae": 0.31147631505330403,
+  "realized_regret": 0.05915857616662979,
+  "realized_optimal_agreement": 0.8625,
+  "examples": 10000
+}
+Testing pav | Width 64
+{
+  "mse": 0.13776165623135037,
+  "mae": 0.3116848865085178,
+  "realized_regret": 0.05886747045516968,
+  "realized_optimal_agreement": 0.8637,
+  "examples": 10000
+}
+Testing pav | Width 128
+{
+  "mse": 0.13852650150722928,
+  "mae": 0.3069638188256158,
+  "realized_regret": 0.06228159086108208,
+  "realized_optimal_agreement": 0.854,
+  "examples": 10000
+}
+Testing pav | Width 256
+{
+  "mse": 0.13853447176615397,
+  "mae": 0.30985998687744143,
+  "realized_regret": 0.06223783031105995,
+  "realized_optimal_agreement": 0.8525,
+  "examples": 10000
+}
+Testing pav | Width 512
+{
+  "mse": 0.13787031811608208,
+  "mae": 0.31226618037753634,
+  "realized_regret": 0.05895468516349792,
+  "realized_optimal_agreement": 0.8633,
+  "examples": 10000
+}
+Testing pav | Width 1024
+{
+  "mse": 0.1374546888563368,
+  "mae": 0.31053697323269314,
+  "realized_regret": 0.059243457973003386,
+  "realized_optimal_agreement": 0.8628,
+  "examples": 10000
+}
+Testing pav | Width 2048
+{
+  "mse": 0.1379499167760213,
+  "mae": 0.3130348912556966,
+  "realized_regret": 0.059412407582998275,
+  "realized_optimal_agreement": 0.8619,
+  "examples": 10000
+}
+Testing phragmen | Width 16
+{
+  "mse": 0.2237396421432495,
+  "mae": 0.41458421618143715,
+  "realized_regret": 0.0558,
+  "realized_optimal_agreement": 0.9442,
+  "examples": 10000
+}
+Testing phragmen | Width 32
+{
+  "mse": 0.2218827579498291,
+  "mae": 0.4084461994594998,
+  "realized_regret": 0.0422,
+  "realized_optimal_agreement": 0.9578,
+  "examples": 10000
+}
+Testing phragmen | Width 64
+{
+  "mse": 0.22062838914659288,
+  "mae": 0.40643116751776803,
+  "realized_regret": 0.0432,
+  "realized_optimal_agreement": 0.9568,
+  "examples": 10000
+}
+Testing phragmen | Width 128
+{
+  "mse": 0.2217379844877455,
+  "mae": 0.41184624252319335,
+  "realized_regret": 0.0441,
+  "realized_optimal_agreement": 0.9559,
+  "examples": 10000
+}
+Testing phragmen | Width 256
+{
+  "mse": 0.2218644738515218,
+  "mae": 0.41173131980895994,
+  "realized_regret": 0.0421,
+  "realized_optimal_agreement": 0.9579,
+  "examples": 10000
+}
+Testing phragmen | Width 512
+{
+  "mse": 0.22188699118296307,
+  "mae": 0.41343203095330133,
+  "realized_regret": 0.04,
+  "realized_optimal_agreement": 0.96,
+  "examples": 10000
+}
+Testing phragmen | Width 1024
+{
+  "mse": 0.2218960369322035,
+  "mae": 0.41438951161702475,
+  "realized_regret": 0.0398,
+  "realized_optimal_agreement": 0.9602,
+  "examples": 10000
+}
+Testing phragmen | Width 2048
+{
+  "mse": 0.21987799269358316,
+  "mae": 0.40363247960408527,
+  "realized_regret": 0.0427,
+  "realized_optimal_agreement": 0.9573,
+  "examples": 10000
+}
