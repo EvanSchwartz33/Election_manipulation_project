@@ -65,14 +65,10 @@ def election_gains(others, counts, sincere, rule, max_approvals, k):
     ballots = ballot_list(len(sincere), max_approvals)
     if rule == "phragmen":
         value = phragmen_winners(others, counts, ballots, k) @ sincere
-    elif rule in ("av", "pav"):
-        value = thiele_value(others, counts, sincere, max_approvals, k, rule)
     else:
-        raise ValueError(f"rule must be one of {RULES}")
-    row = np.flatnonzero((ballots == sincere).all(axis=1))
-    if len(row) != 1:
-        raise ValueError("her sincere ballot is not one of the allowed ballots")
-    return value - value[row[0]]
+        value = thiele_value(others, counts, sincere, max_approvals, k, rule)
+    row = np.flatnonzero((ballots == sincere).all(axis=1))[0]
+    return value - value[row]
 
 
 # ----------------------------------------------------------------------------
@@ -123,8 +119,6 @@ def phragmen_winners(others, counts, ballots, k):
     whose supporters would end up with the lowest load.
     """
     B, m = ballots.shape
-    if (counts.sum() + 1) ** (2 * k) >= 1 / TIE:
-        raise ValueError("too many voters for the Phragmén tie tolerance")
     # Voters: the others' ballots, then hers; approves[b] is the profile
     # when she submits ballots[b].
     approves = np.concatenate(

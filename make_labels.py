@@ -46,20 +46,6 @@ from utility_labels import RULES, ballot_list, election_gains
 CHUNK = 5000           # elections per progress line
 
 
-def ballot_length(elections):
-    """Approvals per ballot in the data: total approvals / n_voters."""
-    lengths = set()
-    for e in elections:
-        total, n = sum(e["final_counts"]), e["n_voters"]
-        if total % n:
-            raise ValueError(f"{total} approvals by {n} voters: ballots do "
-                             "not all have the same number of approvals")
-        lengths.add(total // n)
-    if len(lengths) != 1:
-        raise ValueError(f"ballot lengths differ between elections: {sorted(lengths)}")
-    return lengths.pop()
-
-
 def intervals_from_tally(counts, length):
     """Number of voters approving each interval {s, ..., s+length-1},
     s = 0..m-length."""
@@ -67,25 +53,15 @@ def intervals_from_tally(counts, length):
     x = []
     for j in range(m - length + 1):
         x.append(counts[j] - sum(x[max(0, j - length + 1):j]))
-    back = [sum(x[max(0, j - length + 1):min(j, m - length) + 1])
-            for j in range(m)]
-    if min(x) < 0 or back != list(counts):
-        raise ValueError(f"tally {counts} is not a profile of "
-                         f"{length}-candidate intervals")
     return x
 
 
 def other_voters(elections):
     """The other voters' ballots: the possible intervals as 0/1 rows
     (m-L+1, m), how many voters cast each in every election (N, m-L+1),
-    m and L."""
-    ms = {len(e["final_counts"]) for e in elections}
-    if len(ms) != 1:
-        raise ValueError(f"all elections need the same number of candidates, got {sorted(ms)}")
-    m = ms.pop()
-    L = ballot_length(elections)
-    if not 1 <= L <= m:
-        raise ValueError(f"ballots with {L} approvals out of {m} candidates")
+    m and L. L, the approvals per ballot, is total approvals / n_voters."""
+    m = len(elections[0]["final_counts"])
+    L = sum(elections[0]["final_counts"]) // elections[0]["n_voters"]
     x = np.array([intervals_from_tally(e["final_counts"], L)
                   for e in elections], dtype=np.int64)
     intervals = np.array([[int(s <= c < s + L) for c in range(m)]
@@ -121,12 +97,8 @@ def write_labels(elections, folder, rules=RULES, seed=0, seats=SEATS,
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     intervals, counts, m, L = other_voters(elections)
-    if not 1 <= seats <= m:
-        raise ValueError(f"{seats} seats with {m} candidates")
     ballots = ballot_list(m, L)
     sincere = draw_manipulators(elections, m, seed)
-    if sincere.sum(1).max() > L:
-        raise ValueError(f"a sincere ballot has more than {L} approvals")
     column = {tuple(row): j for j, row in enumerate(ballots)}
     np.save(folder / "ballots.npy", ballots.astype(np.int8))
     np.save(folder / "sincere.npy",

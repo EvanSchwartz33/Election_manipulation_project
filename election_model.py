@@ -114,10 +114,6 @@ def load_dataset(path, labels_dir, rule, poll_size, poll_seed=0, voter_scale=VOT
         except (ValueError, KeyError, TypeError) as exc:
             raise ValueError(f"Election {i}: {exc}") from exc
     intervals, counts, _, _ = other_voters(elections)
-    too_small = int((counts.sum(axis=1) < poll_size).sum())
-    if too_small:
-        raise ValueError(f"{too_small} elections have fewer than {poll_size} voters to poll; "
-                         f"simulate with -t {poll_size} or more")
     polls = draw_polls(counts, poll_size, np.random.default_rng(poll_seed)) @ intervals
     for i, e in enumerate(elections):
         X[i] = encode_inputs(e, polls[i], sincere[i], voter_scale)
@@ -247,8 +243,6 @@ def train(data_path, labels_dir, rule, widths, poll_size, objective="value", see
         raise ValueError("Widths, epochs, batch size and learning rate must be positive")
     if not 0 < val_fraction < 1:
         raise ValueError("Validation fraction must be between zero and one")
-    if objective not in OBJECTIVES:
-        raise ValueError(f"Objective must be one of {OBJECTIVES}")
     dataset, c, L, voters = load_dataset(data_path, labels_dir, rule, poll_size, poll_seed)
     if len(dataset) < 2:
         raise ValueError("At least two elections are needed for training and validation")
@@ -336,10 +330,8 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
         checkpoint = torch.load(path, map_location=dev, weights_only=True)
         if "rule" not in checkpoint or "max_approvals" not in checkpoint:
             raise ValueError("Old utility checkpoint; train a new gain model first")
-        if "poll_size" not in checkpoint:
-            raise ValueError(f"{path} was trained before poll sizes were added; retrain it")
         rule, k = checkpoint["rule"], checkpoint["poll_size"]
-        objective = checkpoint.get("objective", "value")
+        objective = checkpoint["objective"]
         if (rule, k) not in datasets:
             datasets[rule, k] = load_dataset(data_path, labels_dir, rule, k, poll_seed,
                                              checkpoint["voter_scale"], checkpoint["n_candidates"],
@@ -354,12 +346,8 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
                                  dev, objective, ballot_list(c, L))
         result = {"model": str(path), "rule": rule, "objective": objective, "poll_size": k,
                   "test_poll_seed": poll_seed, "width": checkpoint["width"],
-                  "seed": checkpoint.get("seed"), "test": metrics}
-        if bayes is not None and f"{rule}_gain" in bayes.files:
-            if (int(bayes["poll_size"]), int(bayes["poll_seed"])) != (k, poll_seed):
-                raise ValueError(f"{bayes_path} used polls of {int(bayes['poll_size'])} voters "
-                                 f"(seed {int(bayes['poll_seed'])}); this model was tested with "
-                                 f"{k} (seed {poll_seed})")
+                  "seed": checkpoint["seed"], "test": metrics}
+        if bayes is not None:
             idx, star = bayes["elections"], bayes[f"{rule}_gain"]
             result["bayes_split"] = {
                 "elections": int(len(idx)),

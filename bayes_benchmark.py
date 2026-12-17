@@ -9,7 +9,8 @@ million for 15 unpolled voters), so this averages over `draws` random ones
 instead, each unpolled ballot drawn from the election's prior with
 election_simulator's generate_ballot; the polled voters' ballots are known
 from the poll. The polls are drawn exactly as election_model.py test draws
-them (same --poll-size and --poll-seed give the same polls). The Bayes
+them (same --poll-size and --poll-seed give the same polls, so use the same
+values in both). The Bayes
 policy plays the ballot with the highest average gain if it is positive,
 otherwise her sincere ballot, and its realized gain is read from the true
 labels, as for the networks.
@@ -76,16 +77,12 @@ def main():
 
     elections = json.loads(args.data.read_text(encoding="utf-8"))
     meta = json.loads((args.labels / "meta.json").read_text(encoding="utf-8"))
-    if meta["n_elections"] != len(elections):
-        raise ValueError("label folder does not match the election file")
     rules = args.rules or meta["rules"]
     ballots = np.load(args.labels / "ballots.npy").astype(np.int64)
     sincere = np.load(args.labels / "sincere.npy")
     y = {r: np.load(args.labels / f"{r}.npy", mmap_mode="r") for r in rules}
     N = min(args.elections, len(elections))
     intervals, counts, _, _ = other_voters(elections)
-    if np.any(counts.sum(axis=1) < args.poll_size):
-        raise ValueError(f"some elections have fewer than {args.poll_size} voters to poll")
     polls = draw_polls(counts, args.poll_size, np.random.default_rng(args.poll_seed))
     rng = random.Random(args.seed)
 
