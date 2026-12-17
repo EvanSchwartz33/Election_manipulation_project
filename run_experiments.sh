@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Width x poll size sweep. Simulates and labels one set of elections, used
-# for every poll size, so only the poll size differs. For each poll size:
-# the Bayes-optimal benchmark on part of the test set, then both objectives
-# for every rule and width, each tested against it.
+# for every poll size, so only the poll size differs. Then all poll sizes run
+# at the same time, each in its own process with its own log
+# ($DATA/log_k<poll size>.txt): the Bayes-optimal benchmark on part of the
+# test set, then both objectives for every rule and width, each tested
+# against it. Every poll size writes its own files, so they cannot collide.
 #
 # Run:    bash run_experiments.sh
 # Quick:  TRAIN=2000 TEST=1000 POLLS="0 5" WIDTHS="16 64" EPOCHS=3 BAYES_ELECTIONS=10 \
@@ -55,7 +57,8 @@ echo "== Labelling"
 $PYTHON make_labels.py "$DATA/train.json" -o "$DATA/train_labels" --seed 11
 $PYTHON make_labels.py "$DATA/test.json" -o "$DATA/test_labels" --seed 12
 
-for k in $POLLS; do
+run_poll_size() {
+    k=$1
     echo "== Poll size $k: Bayes-optimal benchmark on the first $BAYES_ELECTIONS test elections"
     $PYTHON bayes_benchmark.py --data "$DATA/test.json" --labels "$DATA/test_labels" \
         --poll-size "$k" --elections "$BAYES_ELECTIONS" --draws "$DRAWS" -o "$OUT/bayes_k$k.npz"
@@ -73,6 +76,12 @@ for k in $POLLS; do
                 --bayes "$OUT/bayes_k$k.npz" --output "$OUT/test_${rule}_${objective}_k$k.json"
         done
     done
-done
+    echo "== Poll size $k: done"
+}
 
-echo "== Done: results are in $OUT"
+for k in $POLLS; do
+    echo "== Poll size $k: started, log in $DATA/log_k$k.txt"
+    run_poll_size "$k" > "$DATA/log_k$k.txt" 2>&1 &
+done
+wait
+echo "== Done: results are in $OUT (a poll size without a 'done' line in its log failed)"
