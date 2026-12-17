@@ -105,9 +105,12 @@ def thiele_value(others, counts, sincere, max_approvals, k, rule):
     committees = subsets(len(sincere), k)                         # (C, m)
     w = thiele_weights(rule, k)
     base = counts @ w[others @ committees.T]          # others' score, (C,)
-    scores = base + ballot_scores(len(sincere), max_approvals, k, rule)
-    tied = scores == scores.max(axis=1, keepdims=True)            # (B, C)
-    approved_winners = committees @ sincere                       # (C,)
+    # Her ballot adds between 0 and w[k] to each committee's score, so a
+    # committee more than w[k] behind the best can never win: skip it.
+    keep = base >= base.max() - w[k]
+    scores = base[keep] + ballot_scores(len(sincere), max_approvals, k, rule)[:, keep]
+    tied = scores == scores.max(axis=1, keepdims=True)            # (B, C')
+    approved_winners = committees[keep] @ sincere                 # (C',)
     return (tied @ approved_winners) / tied.sum(axis=1)
 
 
