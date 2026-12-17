@@ -12,6 +12,13 @@ Training objectives (--objective):
                   probability on the ballots that are optimal with full
                   information, loss (1 - P(optimal set))^2
 
+Polls (--poll-size k, fixed for each model): she sees the total approvals
+of k of the other voters, chosen at random from the election's ballots
+(rebuilt from final_counts; the simulator's live_counts is not used).
+Training polls are redrawn every epoch; validation and test polls are drawn
+once from --poll-seed, so every model with the same k is tested on the same
+polls.
+
 The policy plays the ballot with the highest score (predicted gain, or
 probability of being optimal). Metrics use the realized gain of that ballot
 over sincere voting.
@@ -26,6 +33,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset, random_split
 
+from make_labels import draw_polls, other_voters
 from utility_labels import RULES, ballot_list
 
 SEATS = 3
@@ -35,20 +43,22 @@ OBJECTIVES = ("value", "classification")
 TIE = 1e-6  # gains closer than this count as equal (labels are float32)
 
 
-def encode_inputs(election, sincere, voter_scale=VOTER_SCALE):
-    """Features: ordinary-voter count, prior, live counts, sincere approval mask."""
+def encode_inputs(election, poll, sincere, voter_scale=VOTER_SCALE):
+    """Features: ordinary-voter count, prior, poll counts, sincere approval mask."""
     return np.asarray([
         election["n_voters"] / voter_scale,
         *election["prior"],
-        *(v / voter_scale for v in election["live_counts"]),
+        *(v / voter_scale for v in poll),
         *sincere,
     ], dtype=np.float32)
 
 
-def load_dataset(path, labels_dir, rule, voter_scale=VOTER_SCALE,
+def load_dataset(path, labels_dir, rule, poll_size, poll_seed=0, voter_scale=VOTER_SCALE,
                  expected_candidates=None, expected_max_approvals=None):
     """Returns (TensorDataset of inputs, gain labels and sincere ballot
-    columns, number of candidates, maximum approvals)."""
+    columns, number of candidates, maximum approvals, voters). Each election
+    gets a poll of poll_size voters drawn with poll_seed; `voters` is what
+    redraw_polls needs to draw new ones."""
     if rule not in RULES:
         raise ValueError(f"Unknown rule: {rule}")
     with Path(path).open(encoding="utf-8") as f:
@@ -89,30 +99,41 @@ def load_dataset(path, labels_dir, rule, voter_scale=VOTER_SCALE,
     X = np.empty((N, 3*c + 1), dtype=np.float32)
     for i, e in enumerate(elections):
         try:
-            for field in ("prior", "live_counts", "final_counts"):
+            for field in ("prior", "final_counts"):
                 if len(e[field]) != c:
                     raise ValueError(f"{field} has wrong candidate count")
             n = e["n_voters"]
-            live = np.asarray(e["live_counts"], dtype=np.float64)
             final = np.asarray(e["final_counts"], dtype=np.float64)
             if (not isinstance(n, int) or not 1 <= n <= 20 or
-                not np.isfinite(live).all() or not np.isfinite(final).all() or
-                np.any(live < 0) or np.any(final < live) or np.any(final > n) or
-                np.any(live != np.floor(live)) or np.any(final != np.floor(final)) or
-                final.sum() != L*n or live.sum() % L != 0 or
-                np.any(live > live.sum()/L)):
+                not np.isfinite(final).all() or np.any(final < 0) or np.any(final > n) or
+                np.any(final != np.floor(final)) or final.sum() != L*n):
                 raise ValueError("Invalid tallies; n_voters must count ordinary voters only")
             p = np.asarray(e["prior"], dtype=np.float64)
             if not np.isfinite(p).all() or np.any(p < 0) or not np.isclose(p.sum(), 1.0):
                 raise ValueError("prior must be a probability distribution")
-            X[i] = encode_inputs(e, sincere[i], voter_scale)
         except (ValueError, KeyError, TypeError) as exc:
             raise ValueError(f"Election {i}: {exc}") from exc
+    intervals, counts, _, _ = other_voters(elections)
+    too_small = int((counts.sum(axis=1) < poll_size).sum())
+    if too_small:
+        raise ValueError(f"{too_small} elections have fewer than {poll_size} voters to poll; "
+                         f"simulate with -t {poll_size} or more")
+    polls = draw_polls(counts, poll_size, np.random.default_rng(poll_seed)) @ intervals
+    for i, e in enumerate(elections):
+        X[i] = encode_inputs(e, polls[i], sincere[i], voter_scale)
     # Copy the labels into writable float32 storage for PyTorch.
     dataset = TensorDataset(torch.from_numpy(X),
                             torch.from_numpy(np.array(y, dtype=np.float32)),
                             torch.from_numpy(sincere_ids.astype(np.int64)))
-    return dataset, c, L
+    return dataset, c, L, (counts, intervals)
+
+
+def redraw_polls(dataset, rows, voters, poll_size, rng, voter_scale=VOTER_SCALE):
+    """Give the elections in `rows` fresh polls of poll_size voters, in place."""
+    counts, intervals = voters
+    c = intervals.shape[1]
+    polls = draw_polls(counts[rows], poll_size, rng) @ intervals
+    dataset.tensors[0][rows, 1 + c:1 + 2*c] = torch.from_numpy(polls / voter_scale).float()
 
 
 class ElectionMLP(nn.Module):
@@ -216,18 +237,19 @@ def get_device(name):
     return torch.device("cpu")
 
 
-def train(data_path, labels_dir, rule, widths, objective="value", seeds=(42,),
+def train(data_path, labels_dir, rule, widths, poll_size, objective="value", seeds=(42,),
           epochs=50, batch_size=64, lr=0.001, val_fraction=0.1, split_seed=42,
-          output_dir="models", device="auto"):
+          poll_seed=0, output_dir="models", device="auto"):
     """Train every width with every seed on one common train/validation
-    split; retain each run's best validation-loss checkpoint."""
+    split, redrawing the training polls every epoch; retain each run's best
+    validation-loss checkpoint."""
     if not widths or min(widths) < 1 or epochs < 1 or batch_size < 1 or lr <= 0:
         raise ValueError("Widths, epochs, batch size and learning rate must be positive")
     if not 0 < val_fraction < 1:
         raise ValueError("Validation fraction must be between zero and one")
     if objective not in OBJECTIVES:
         raise ValueError(f"Objective must be one of {OBJECTIVES}")
-    dataset, c, L = load_dataset(data_path, labels_dir, rule)
+    dataset, c, L, voters = load_dataset(data_path, labels_dir, rule, poll_size, poll_seed)
     if len(dataset) < 2:
         raise ValueError("At least two elections are needed for training and validation")
     n_val = max(1, min(len(dataset)-1, round(len(dataset)*val_fraction)))
@@ -238,7 +260,8 @@ def train(data_path, labels_dir, rule, widths, objective="value", seeds=(42,),
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     print(f"Device: {dev}; candidates: {c}; input: {3*c+1}; output: {len(ballots)}")
-    print(f"Train: {len(train_set)}; validation: {len(val_set)}; rule: {rule}; objective: {objective}")
+    print(f"Train: {len(train_set)}; validation: {len(val_set)}; rule: {rule}; "
+          f"objective: {objective}; poll size: {poll_size}")
     val_loader = DataLoader(val_set, batch_size=batch_size, shuffle=False)
     summary = []
     for seed in seeds:
@@ -246,15 +269,17 @@ def train(data_path, labels_dir, rule, widths, objective="value", seeds=(42,),
             torch.manual_seed(seed)
             train_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True,
                                       generator=torch.Generator().manual_seed(seed))
+            poll_rng = np.random.default_rng(seed)
             model = ElectionMLP(c, width, L).to(dev)
             optimizer = torch.optim.Adam(model.parameters(), lr=lr)
             best = float("inf")
             best_metrics = None
             best_epoch = None
             history = []
-            checkpoint = output / f"{rule}_{objective}_c{c}_w{width}_s{seed}.pt"
+            checkpoint = output / f"{rule}_{objective}_c{c}_k{poll_size}_w{width}_s{seed}.pt"
             params = sum(p.numel() for p in model.parameters())
             for epoch in range(1, epochs+1):
+                redraw_polls(dataset, train_set.indices, voters, poll_size, poll_rng)
                 train_loss = train_epoch(model, train_loader, optimizer, dev, objective)
                 metrics, _ = evaluate(model, val_loader, dev, objective, ballots)
                 if not math.isfinite(metrics["loss"]):
@@ -267,7 +292,7 @@ def train(data_path, labels_dir, rule, widths, objective="value", seeds=(42,),
                     torch.save({"model_state_dict": model.state_dict(), "n_candidates": c,
                                 "width": width, "voter_scale": VOTER_SCALE, "rule": rule,
                                 "objective": objective, "max_approvals": L, "seed": seed,
-                                "best_epoch": epoch}, checkpoint)
+                                "poll_size": poll_size, "best_epoch": epoch}, checkpoint)
                 print(f"seed={seed} width={width:4d} epoch={epoch:3d} train_loss={train_loss:.6f} "
                       f"val_loss={metrics['loss']:.6f} val_mean_gain={metrics['mean_gain']:+.4f}")
             summary.append({"width": width, "seed": seed, "parameters": params,
@@ -276,8 +301,10 @@ def train(data_path, labels_dir, rule, widths, objective="value", seeds=(42,),
     by_width = {w: np.mean([r["validation"]["loss"] for r in summary if r["width"] == w])
                 for w in widths}
     best_width = min(by_width, key=by_width.get)
-    with (output / f"{rule}_{objective}_c{c}_training_results.json").open("w", encoding="utf-8") as f:
-        json.dump({"n_candidates": c, "train_examples": len(train_set),
+    with (output / f"{rule}_{objective}_c{c}_k{poll_size}_training_results.json").open(
+            "w", encoding="utf-8") as f:
+        json.dump({"n_candidates": c, "poll_size": poll_size, "validation_poll_seed": poll_seed,
+                   "train_examples": len(train_set),
                    "validation_examples": len(val_set), "split_seed": split_seed,
                    "seeds": list(seeds), "learning_rate": lr, "batch_size": batch_size,
                    "epochs": epochs, "rule": rule, "objective": objective,
@@ -293,9 +320,11 @@ SEED_METRICS = ("mean_gain", "mean_gain_manipulable", "deviation_rate", "benefic
 
 
 def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
-         bayes_path=None, output_path=None):
+         bayes_path=None, output_path=None, poll_seed=0):
     """Evaluate saved checkpoints on a separate dataset; no parameter updates.
-    Checkpoints that differ only in seed are also summarised together."""
+    Each model is tested with polls of its own size, drawn from poll_seed, so
+    models with the same poll size see the same polls. Checkpoints that
+    differ only in seed are also summarised together."""
     if batch_size < 1:
         raise ValueError("Batch size must be positive")
     if isinstance(model_paths, (str, Path)):
@@ -307,13 +336,15 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
         checkpoint = torch.load(path, map_location=dev, weights_only=True)
         if "rule" not in checkpoint or "max_approvals" not in checkpoint:
             raise ValueError("Old utility checkpoint; train a new gain model first")
-        rule = checkpoint["rule"]
+        if "poll_size" not in checkpoint:
+            raise ValueError(f"{path} was trained before poll sizes were added; retrain it")
+        rule, k = checkpoint["rule"], checkpoint["poll_size"]
         objective = checkpoint.get("objective", "value")
-        if rule not in datasets:
-            datasets[rule] = load_dataset(data_path, labels_dir, rule,
-                                          checkpoint["voter_scale"], checkpoint["n_candidates"],
-                                          checkpoint["max_approvals"])
-        dataset, c, L = datasets[rule]
+        if (rule, k) not in datasets:
+            datasets[rule, k] = load_dataset(data_path, labels_dir, rule, k, poll_seed,
+                                             checkpoint["voter_scale"], checkpoint["n_candidates"],
+                                             checkpoint["max_approvals"])
+        dataset, c, L, _ = datasets[rule, k]
         best = dataset.tensors[1].max(dim=1).values.numpy()
         baselines[rule] = {"full_information_gain": float(best.mean()),
                            "always_sincere_gain": 0.0}
@@ -321,10 +352,14 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
         model.load_state_dict(checkpoint["model_state_dict"])
         metrics, gain = evaluate(model, DataLoader(dataset, batch_size=batch_size, shuffle=False),
                                  dev, objective, ballot_list(c, L))
-        result = {"model": str(path), "rule": rule, "objective": objective,
-                  "width": checkpoint["width"], "seed": checkpoint.get("seed"),
-                  "test": metrics}
+        result = {"model": str(path), "rule": rule, "objective": objective, "poll_size": k,
+                  "test_poll_seed": poll_seed, "width": checkpoint["width"],
+                  "seed": checkpoint.get("seed"), "test": metrics}
         if bayes is not None and f"{rule}_gain" in bayes.files:
+            if (int(bayes["poll_size"]), int(bayes["poll_seed"])) != (k, poll_seed):
+                raise ValueError(f"{bayes_path} used polls of {int(bayes['poll_size'])} voters "
+                                 f"(seed {int(bayes['poll_seed'])}); this model was tested with "
+                                 f"{k} (seed {poll_seed})")
             idx, star = bayes["elections"], bayes[f"{rule}_gain"]
             result["bayes_split"] = {
                 "elections": int(len(idx)),
@@ -339,10 +374,10 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
               f"harmful {metrics['harmful_rate']:.2%}, beneficial {metrics['beneficial_rate']:.2%}")
     groups = {}
     for r in models:
-        groups.setdefault((r["rule"], r["objective"], r["width"]), []).append(r)
+        groups.setdefault((r["rule"], r["objective"], r["poll_size"], r["width"]), []).append(r)
     across_seeds = []
-    for (rule, objective, width), rs in groups.items():
-        entry = {"rule": rule, "objective": objective, "width": width,
+    for (rule, objective, k, width), rs in groups.items():
+        entry = {"rule": rule, "objective": objective, "poll_size": k, "width": width,
                  "seeds": [r["seed"] for r in rs]}
         for key in SEED_METRICS:
             values = [r["test"][key] for r in rs if r["test"][key] is not None]
@@ -368,6 +403,9 @@ def main():
     p.add_argument("--labels", required=True, help="Label folder from make_labels.py")
     p.add_argument("--rule", choices=RULES, required=True)
     p.add_argument("--objective", choices=OBJECTIVES, default="value")
+    p.add_argument("--poll-size", type=int, required=True,
+                   help="Voters in her poll; training polls are redrawn every epoch")
+    p.add_argument("--poll-seed", type=int, default=0, help="Seed of the validation polls")
     p.add_argument("--widths", nargs="+", type=int, default=DEFAULT_WIDTHS)
     p.add_argument("--seeds", nargs="+", type=int, default=[42],
                    help="Training seeds (initialisation and shuffling)")
@@ -385,16 +423,18 @@ def main():
     p.add_argument("--model", nargs="+", required=True, help="One or more checkpoints")
     p.add_argument("--bayes", help="Output of bayes_benchmark.py for this test set")
     p.add_argument("--output", help="Write the full report to this JSON file")
+    p.add_argument("--poll-seed", type=int, default=0,
+                   help="Seed of the test polls (same seed = same polls for every model)")
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--device", default="auto")
     args = parser.parse_args()
     if args.command == "train":
-        train(args.data, args.labels, args.rule, args.widths, args.objective, args.seeds,
-              args.epochs, args.batch_size, args.lr, args.val_fraction, args.split_seed,
-              args.output_dir, args.device)
+        train(args.data, args.labels, args.rule, args.widths, args.poll_size, args.objective,
+              args.seeds, args.epochs, args.batch_size, args.lr, args.val_fraction,
+              args.split_seed, args.poll_seed, args.output_dir, args.device)
     else:
         test(args.model, args.data, args.labels, args.batch_size, args.device,
-             args.bayes, args.output)
+             args.bayes, args.output, args.poll_seed)
 
 
 if __name__ == "__main__":

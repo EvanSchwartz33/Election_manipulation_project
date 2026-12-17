@@ -8,7 +8,10 @@
 #             bash run_experiments.sh
 #
 # Settings (environment variables; defaults in brackets):
-#   POLL             voters in each poll, election_simulator -t      [5]
+#   POLL             voters in her poll (each model's poll size)     [5]
+#                    Training polls are redrawn every epoch; validation and test
+#                    polls are fixed. The simulator gets -t $POLL so that every
+#                    election has at least that many voters.
 #   CANDIDATES       number of candidates                            [15]
 #   TRAIN            training + validation elections                 [220000]
 #   VAL_FRACTION     share of TRAIN used for validation              [0.0909, i.e. 20,000]
@@ -50,19 +53,19 @@ $PYTHON make_labels.py "$DATA/test.json" -o "$DATA/test_labels" --seed 12
 
 echo "== Bayes-optimal benchmark on the first $BAYES_ELECTIONS test elections"
 $PYTHON bayes_benchmark.py --data "$DATA/test.json" --labels "$DATA/test_labels" \
-    --elections "$BAYES_ELECTIONS" --draws "$DRAWS" -o "$OUT/bayes.npz"
+    --poll-size "$POLL" --elections "$BAYES_ELECTIONS" --draws "$DRAWS" -o "$OUT/bayes.npz"
 
 for rule in av pav phragmen; do
     for objective in value classification; do
         echo "== Training $rule, $objective objective, seeds $SEEDS"
         $PYTHON election_model.py train --data "$DATA/train.json" --labels "$DATA/train_labels" \
-            --rule "$rule" --objective "$objective" --widths "$WIDTH" --seeds $SEEDS \
+            --rule "$rule" --objective "$objective" --poll-size "$POLL" --widths "$WIDTH" --seeds $SEEDS \
             --epochs "$EPOCHS" --batch-size "$BATCH" --val-fraction "$VAL_FRACTION" \
             --output-dir "$DATA/models"
-        cp "$DATA/models/${rule}_${objective}_c${CANDIDATES}_training_results.json" "$OUT/"
+        cp "$DATA/models/${rule}_${objective}_c${CANDIDATES}_k${POLL}_training_results.json" "$OUT/"
         echo "== Testing $rule, $objective objective"
         $PYTHON election_model.py test --data "$DATA/test.json" --labels "$DATA/test_labels" \
-            --model "$DATA"/models/${rule}_${objective}_c${CANDIDATES}_w${WIDTH}_s*.pt \
+            --model "$DATA"/models/${rule}_${objective}_c${CANDIDATES}_k${POLL}_w${WIDTH}_s*.pt \
             --bayes "$OUT/bayes.npz" --output "$OUT/test_${rule}_${objective}.json"
     done
 done
