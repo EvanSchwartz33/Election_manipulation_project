@@ -69,12 +69,14 @@ def other_voters(elections):
     return intervals, x, m, L
 
 
-def draw_polls(counts, k, rng):
-    """A poll of k of the other voters in each election, chosen uniformly
+def draw_polls(counts, fraction, rng):
+    """A poll of a fraction of the other voters in each election (n voters:
+    round(fraction * n) of them, halves rounded up), chosen uniformly
     without replacement: how many polled voters cast each interval ballot,
     (N, m-L+1). `counts` comes from other_voters; multiply the result by
     its `intervals` to get the poll's approvals per candidate."""
-    return np.array([rng.multivariate_hypergeometric(c, k) for c in counts])
+    return np.array([rng.multivariate_hypergeometric(c, int(fraction * c.sum() + 0.5))
+                     for c in counts])
 
 
 def draw_manipulators(elections, m, seed):

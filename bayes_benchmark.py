@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bayes-optimal benchmark G*(k): the best expected gain any policy can get
+"""Bayes-optimal benchmark G*(f): the best expected gain any policy can get
 from what the manipulator knows (the prior, the number of voters, the poll
 and her own ballot).
 
@@ -9,14 +9,14 @@ million for 15 unpolled voters), so this averages over `draws` random ones
 instead, each unpolled ballot drawn from the election's prior with
 election_simulator's generate_ballot; the polled voters' ballots are known
 from the poll. The polls are drawn exactly as election_model.py test draws
-them (same --poll-size and --poll-seed give the same polls, so use the same
-values in both). The Bayes
+them (same --poll-fraction and --poll-seed give the same polls, so use the
+same values in both). The Bayes
 policy plays the ballot with the highest average gain if it is positive,
 otherwise her sincere ballot, and its realized gain is read from the true
 labels, as for the networks.
 
 Run:  python3 bayes_benchmark.py --data data/test.json --labels data/test_labels \\
-          --poll-size 5 -o results/bayes.npz
+          --poll-fraction 0.5 -o results/bayes.npz
 Then: python3 election_model.py test ... --bayes results/bayes.npz
 splits each network's regret into missing information (full information
 minus Bayes) and learning error (Bayes minus network), on the same elections.
@@ -64,7 +64,8 @@ def main():
     p.add_argument("--data", type=Path, required=True, help="test JSON")
     p.add_argument("--labels", type=Path, required=True, help="its label folder")
     p.add_argument("-o", "--output", type=Path, default=Path("bayes.npz"))
-    p.add_argument("--poll-size", type=int, required=True, help="voters in her poll")
+    p.add_argument("--poll-fraction", type=float, required=True,
+                   help="share of the other voters in her poll (0 to 1)")
     p.add_argument("--poll-seed", type=int, default=0,
                    help="seed of the test polls; must match election_model.py test")
     p.add_argument("--rules", nargs="+", help="default: every rule in the labels")
@@ -83,7 +84,7 @@ def main():
     y = {r: np.load(args.labels / f"{r}.npy", mmap_mode="r") for r in rules}
     N = min(args.elections, len(elections))
     intervals, counts, _, _ = other_voters(elections)
-    polls = draw_polls(counts, args.poll_size, np.random.default_rng(args.poll_seed))
+    polls = draw_polls(counts, args.poll_fraction, np.random.default_rng(args.poll_seed))
     rng = random.Random(args.seed)
 
     gain = {r: np.zeros(N) for r in rules}
@@ -104,9 +105,10 @@ def main():
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     np.savez(args.output, elections=np.arange(N), draws=args.draws,
-             poll_size=args.poll_size, poll_seed=args.poll_seed,
+             poll_fraction=args.poll_fraction, poll_seed=args.poll_seed,
              **{f"{r}_gain": gain[r] for r in rules})
-    print(f"\n{N:,} elections, polls of {args.poll_size} voters, {args.draws} draws each")
+    print(f"\n{N:,} elections, polls of {args.poll_fraction:g} of the voters, "
+          f"{args.draws} draws each")
     for r in rules:
         full = np.asarray(y[r][:N]).max(axis=1)
         print(f"  {r:9s} full information {full.mean():+.4f} | Bayes-optimal "
