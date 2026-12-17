@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Simulate variable-candidate, three-seat elections with strict single-peaked preferences.
-
-Run: python3 election_simulator.py
-Or:  python3 election_simulator.py -n 10000 -t 4 -c 10 --seed 42 -o elections.json
-n_voters counts ordinary voters only (5–20). make_labels.py samples
-one additional voter separately; neither tally includes that voter.
-No third-party dependencies required.
-"""
 import argparse
 import json
 import math
@@ -17,12 +9,12 @@ DEFAULT_CANDIDATES = 6
 SEATS = 3
 MIN_VOTERS = 5
 MAX_VOTERS = 20
-DISTANCE_DECAY = 1.0  # Larger values favor ideologically closer candidates.
+DISTANCE_DECAY = 1.0  # Larger values favor candidates closer on the political spectrum
 MAX_OBSERVED_VOTERS = MAX_VOTERS
 
 
 def generate_prior(rng, n_candidates=DEFAULT_CANDIDATES):
-    """Draw a Dirichlet(1, ..., 1) distribution over voter preference peaks."""
+    """create the prior distribution"""
     if n_candidates < SEATS:
         raise ValueError('Number of candidates must be at least 3')
     weights = [rng.gammavariate(1.0, 1.0) for _ in range(n_candidates)]
@@ -31,24 +23,19 @@ def generate_prior(rng, n_candidates=DEFAULT_CANDIDATES):
 
 
 def weighted_choice(rng, candidates, weights):
-    """Draw one candidate using uniform sampling of cumulative weights."""
+    """determines random candidate chosen from distribution"""
     draw = rng.uniform(0.0, sum(weights))
     cumulative = 0.0
     for candidate, weight in zip(candidates, weights):
         cumulative += weight
         if draw < cumulative:
             return candidate
-    return candidates[-1]  # Floating-point endpoint fallback.
+    return candidates[-1]
 
 
 def generate_ranking(rng, prior, length):
-    """Generate a prefix of a strict single-peaked preference ranking.
-
-    The axis has n equally spaced candidate positions, indexed 0 to n-1. The prior gives
-    each candidate's probability of being the voter's favorite (peak).
-    At each subsequent step, only the nearest unranked candidate on either
-    side is eligible. This preserves monotonic preferences on each side.
-    Between eligible candidates, closer candidates are exponentially favored.
+    """Generates a prefix of a single-peaked preferences where only candidates on either 
+    side of the randomly chosen candidate are valid
     """
     n_candidates = len(prior)
     if n_candidates < SEATS:
@@ -66,7 +53,6 @@ def generate_ranking(rng, prior, length):
         if right < n_candidates - 1:
             eligible.append(right + 1)
 
-        # Subtract the minimum distance for numerical stability.
         distances = [abs(c - peak) for c in eligible]
         nearest = min(distances)
         weights = [math.exp(-DISTANCE_DECAY * (d - nearest))
@@ -80,7 +66,7 @@ def generate_ranking(rng, prior, length):
 
 
 def generate_ballot(rng, prior):
-    """Return the sincere top three candidates of an ordinary voter."""
+    """Returns the truthful top three candidates of an ordinary voter"""
     return generate_ranking(rng, prior, SEATS)
 
 
