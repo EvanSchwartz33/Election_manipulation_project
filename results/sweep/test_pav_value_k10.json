@@ -1,0 +1,488 @@
+{
+  "baselines": {
+    "pav": {
+      "full_information_gain": 0.05742800235748291,
+      "always_sincere_gain": 0.0
+    }
+  },
+  "across_seeds": [
+    {
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "width": 1024,
+      "seeds": [
+        0
+      ],
+      "mean_gain": {
+        "mean": 0.004101903643459082,
+        "std": null
+      },
+      "mean_gain_manipulable": {
+        "mean": 0.13752390444278717,
+        "std": null
+      },
+      "deviation_rate": {
+        "mean": 0.5606,
+        "std": null
+      },
+      "beneficial_rate": {
+        "mean": 0.0414,
+        "std": null
+      },
+      "harmful_rate": {
+        "mean": 0.0476,
+        "std": null
+      },
+      "free_ride_share": {
+        "mean": 0.47591865858009275,
+        "std": null
+      },
+      "realized_regret": {
+        "mean": 0.05332610011100769,
+        "std": null
+      }
+    },
+    {
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "width": 128,
+      "seeds": [
+        0
+      ],
+      "mean_gain": {
+        "mean": 0.0006644427194260061,
+        "std": null
+      },
+      "mean_gain_manipulable": {
+        "mean": 0.12390273064374924,
+        "std": null
+      },
+      "deviation_rate": {
+        "mean": 0.6127,
+        "std": null
+      },
+      "beneficial_rate": {
+        "mean": 0.041,
+        "std": null
+      },
+      "harmful_rate": {
+        "mean": 0.0563,
+        "std": null
+      },
+      "free_ride_share": {
+        "mean": 0.6024155377835809,
+        "std": null
+      },
+      "realized_regret": {
+        "mean": 0.05676356330513954,
+        "std": null
+      }
+    },
+    {
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "width": 16,
+      "seeds": [
+        0
+      ],
+      "mean_gain": {
+        "mean": -0.004425788298249245,
+        "std": null
+      },
+      "mean_gain_manipulable": {
+        "mean": 0.043652892112731934,
+        "std": null
+      },
+      "deviation_rate": {
+        "mean": 0.3194,
+        "std": null
+      },
+      "beneficial_rate": {
+        "mean": 0.0163,
+        "std": null
+      },
+      "harmful_rate": {
+        "mean": 0.0324,
+        "std": null
+      },
+      "free_ride_share": {
+        "mean": 0.7830306825297433,
+        "std": null
+      },
+      "realized_regret": {
+        "mean": 0.0618537962436676,
+        "std": null
+      }
+    },
+    {
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "width": 256,
+      "seeds": [
+        0
+      ],
+      "mean_gain": {
+        "mean": 0.0026448536664247513,
+        "std": null
+      },
+      "mean_gain_manipulable": {
+        "mean": 0.1301387995481491,
+        "std": null
+      },
+      "deviation_rate": {
+        "mean": 0.5877,
+        "std": null
+      },
+      "beneficial_rate": {
+        "mean": 0.0421,
+        "std": null
+      },
+      "harmful_rate": {
+        "mean": 0.0503,
+        "std": null
+      },
+      "free_ride_share": {
+        "mean": 0.5540241619874086,
+        "std": null
+      },
+      "realized_regret": {
+        "mean": 0.05478315427899361,
+        "std": null
+      }
+    },
+    {
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "width": 32,
+      "seeds": [
+        0
+      ],
+      "mean_gain": {
+        "mean": -2.088713699777145e-05,
+        "std": null
+      },
+      "mean_gain_manipulable": {
+        "mean": 0.057207755744457245,
+        "std": null
+      },
+      "deviation_rate": {
+        "mean": 0.2776,
+        "std": null
+      },
+      "beneficial_rate": {
+        "mean": 0.0195,
+        "std": null
+      },
+      "harmful_rate": {
+        "mean": 0.0268,
+        "std": null
+      },
+      "free_ride_share": {
+        "mean": 0.6145533141210374,
+        "std": null
+      },
+      "realized_regret": {
+        "mean": 0.057448890060186386,
+        "std": null
+      }
+    },
+    {
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "width": 512,
+      "seeds": [
+        0
+      ],
+      "mean_gain": {
+        "mean": 0.004004920367151499,
+        "std": null
+      },
+      "mean_gain_manipulable": {
+        "mean": 0.1331218034029007,
+        "std": null
+      },
+      "deviation_rate": {
+        "mean": 0.6366,
+        "std": null
+      },
+      "beneficial_rate": {
+        "mean": 0.043,
+        "std": null
+      },
+      "harmful_rate": {
+        "mean": 0.0505,
+        "std": null
+      },
+      "free_ride_share": {
+        "mean": 0.53440150801131,
+        "std": null
+      },
+      "realized_regret": {
+        "mean": 0.05342308431863785,
+        "std": null
+      }
+    },
+    {
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "width": 64,
+      "seeds": [
+        0
+      ],
+      "mean_gain": {
+        "mean": 0.00102742959279567,
+        "std": null
+      },
+      "mean_gain_manipulable": {
+        "mean": 0.10593400150537491,
+        "std": null
+      },
+      "deviation_rate": {
+        "mean": 0.489,
+        "std": null
+      },
+      "beneficial_rate": {
+        "mean": 0.0348,
+        "std": null
+      },
+      "harmful_rate": {
+        "mean": 0.0443,
+        "std": null
+      },
+      "free_ride_share": {
+        "mean": 0.6224948875255624,
+        "std": null
+      },
+      "realized_regret": {
+        "mean": 0.05640057474374771,
+        "std": null
+      }
+    }
+  ],
+  "models": [
+    {
+      "model": "data/sweep/models/pav_value_c15_k10_w1024_s0.pt",
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "test_poll_seed": 0,
+      "width": 1024,
+      "seed": 0,
+      "test": {
+        "loss": 0.1200228866815567,
+        "mean_gain": 0.004101903643459082,
+        "mean_gain_manipulable": 0.13752390444278717,
+        "deviation_rate": 0.5606,
+        "beneficial_rate": 0.0414,
+        "harmful_rate": 0.0476,
+        "free_ride_share": 0.47591865858009275,
+        "realized_regret": 0.05332610011100769,
+        "realized_optimal_agreement": 0.8742,
+        "examples": 10000,
+        "mse": 0.1200228866815567,
+        "mae": 0.28069089727401736
+      },
+      "bayes_split": {
+        "elections": 300,
+        "full_information_gain": 0.042038481682538986,
+        "bayes_optimal_gain": 0.023214285944898924,
+        "model_gain": 0.008269840851426125,
+        "information_gap": 0.018824194769064585,
+        "learning_gap": 0.014944444547096888
+      }
+    },
+    {
+      "model": "data/sweep/models/pav_value_c15_k10_w128_s0.pt",
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "test_poll_seed": 0,
+      "width": 128,
+      "seed": 0,
+      "test": {
+        "loss": 0.12303610763549805,
+        "mean_gain": 0.0006644427194260061,
+        "mean_gain_manipulable": 0.12390273064374924,
+        "deviation_rate": 0.6127,
+        "beneficial_rate": 0.041,
+        "harmful_rate": 0.0563,
+        "free_ride_share": 0.6024155377835809,
+        "realized_regret": 0.05676356330513954,
+        "realized_optimal_agreement": 0.8673,
+        "examples": 10000,
+        "mse": 0.12303610763549805,
+        "mae": 0.28497451791763306
+      },
+      "bayes_split": {
+        "elections": 300,
+        "full_information_gain": 0.042038481682538986,
+        "bayes_optimal_gain": 0.023214285944898924,
+        "model_gain": 0.003894179593771696,
+        "information_gap": 0.018824194769064585,
+        "learning_gap": 0.019320106084148088
+      }
+    },
+    {
+      "model": "data/sweep/models/pav_value_c15_k10_w16_s0.pt",
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "test_poll_seed": 0,
+      "width": 16,
+      "seed": 0,
+      "test": {
+        "loss": 0.12567191116809845,
+        "mean_gain": -0.004425788298249245,
+        "mean_gain_manipulable": 0.043652892112731934,
+        "deviation_rate": 0.3194,
+        "beneficial_rate": 0.0163,
+        "harmful_rate": 0.0324,
+        "free_ride_share": 0.7830306825297433,
+        "realized_regret": 0.0618537962436676,
+        "realized_optimal_agreement": 0.8626,
+        "examples": 10000,
+        "mse": 0.12567191116809845,
+        "mae": 0.29573426446914675
+      },
+      "bayes_split": {
+        "elections": 300,
+        "full_information_gain": 0.042038481682538986,
+        "bayes_optimal_gain": 0.023214285944898924,
+        "model_gain": -0.004801587201654911,
+        "information_gap": 0.018824194769064585,
+        "learning_gap": 0.02801587328314781
+      }
+    },
+    {
+      "model": "data/sweep/models/pav_value_c15_k10_w256_s0.pt",
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "test_poll_seed": 0,
+      "width": 256,
+      "seed": 0,
+      "test": {
+        "loss": 0.12000282278060913,
+        "mean_gain": 0.0026448536664247513,
+        "mean_gain_manipulable": 0.1301387995481491,
+        "deviation_rate": 0.5877,
+        "beneficial_rate": 0.0421,
+        "harmful_rate": 0.0503,
+        "free_ride_share": 0.5540241619874086,
+        "realized_regret": 0.05478315427899361,
+        "realized_optimal_agreement": 0.875,
+        "examples": 10000,
+        "mse": 0.12000282278060913,
+        "mae": 0.27974812841415403
+      },
+      "bayes_split": {
+        "elections": 300,
+        "full_information_gain": 0.042038481682538986,
+        "bayes_optimal_gain": 0.023214285944898924,
+        "model_gain": 0.004071428906172514,
+        "information_gap": 0.018824194769064585,
+        "learning_gap": 0.019142857442299526
+      }
+    },
+    {
+      "model": "data/sweep/models/pav_value_c15_k10_w32_s0.pt",
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "test_poll_seed": 0,
+      "width": 32,
+      "seed": 0,
+      "test": {
+        "loss": 0.12472299542427064,
+        "mean_gain": -2.088713699777145e-05,
+        "mean_gain_manipulable": 0.057207755744457245,
+        "deviation_rate": 0.2776,
+        "beneficial_rate": 0.0195,
+        "harmful_rate": 0.0268,
+        "free_ride_share": 0.6145533141210374,
+        "realized_regret": 0.057448890060186386,
+        "realized_optimal_agreement": 0.8711,
+        "examples": 10000,
+        "mse": 0.12472299542427064,
+        "mae": 0.29525659952163696
+      },
+      "bayes_split": {
+        "elections": 300,
+        "full_information_gain": 0.042038481682538986,
+        "bayes_optimal_gain": 0.023214285944898924,
+        "model_gain": 0.0059365080669522285,
+        "information_gap": 0.018824194769064585,
+        "learning_gap": 0.017277777989705402
+      }
+    },
+    {
+      "model": "data/sweep/models/pav_value_c15_k10_w512_s0.pt",
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "test_poll_seed": 0,
+      "width": 512,
+      "seed": 0,
+      "test": {
+        "loss": 0.1204089563369751,
+        "mean_gain": 0.004004920367151499,
+        "mean_gain_manipulable": 0.1331218034029007,
+        "deviation_rate": 0.6366,
+        "beneficial_rate": 0.043,
+        "harmful_rate": 0.0505,
+        "free_ride_share": 0.53440150801131,
+        "realized_regret": 0.05342308431863785,
+        "realized_optimal_agreement": 0.8747,
+        "examples": 10000,
+        "mse": 0.1204089563369751,
+        "mae": 0.28163072872161865
+      },
+      "bayes_split": {
+        "elections": 300,
+        "full_information_gain": 0.042038481682538986,
+        "bayes_optimal_gain": 0.023214285944898924,
+        "model_gain": 0.01346825435757637,
+        "information_gap": 0.018824194769064585,
+        "learning_gap": 0.009746031736334164
+      }
+    },
+    {
+      "model": "data/sweep/models/pav_value_c15_k10_w64_s0.pt",
+      "rule": "pav",
+      "objective": "value",
+      "poll_size": 10,
+      "test_poll_seed": 0,
+      "width": 64,
+      "seed": 0,
+      "test": {
+        "loss": 0.12217408094406128,
+        "mean_gain": 0.00102742959279567,
+        "mean_gain_manipulable": 0.10593400150537491,
+        "deviation_rate": 0.489,
+        "beneficial_rate": 0.0348,
+        "harmful_rate": 0.0443,
+        "free_ride_share": 0.6224948875255624,
+        "realized_regret": 0.05640057474374771,
+        "realized_optimal_agreement": 0.8733,
+        "examples": 10000,
+        "mse": 0.12217408094406128,
+        "mae": 0.2882906237602234
+      },
+      "bayes_split": {
+        "elections": 300,
+        "full_information_gain": 0.042038481682538986,
+        "bayes_optimal_gain": 0.023214285944898924,
+        "model_gain": 0.004087301902472973,
+        "information_gap": 0.018824194769064585,
+        "learning_gap": 0.01912698430319627
+      }
+    }
+  ]
+}
