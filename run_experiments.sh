@@ -67,33 +67,4 @@ for rule in av pav phragmen; do
     done
 done
 
-echo "== Summary (test set; mean over seeds, ± standard deviation across seeds)"
-$PYTHON - "$OUT" <<'EOF'
-import json, sys
-from pathlib import Path
-
-def fmt(d, pct=False):
-    if d is None:
-        return "-"
-    mean, std = d["mean"], d["std"]
-    if pct:
-        return f"{mean:.1%}" + (f" ± {std:.1%}" if std is not None else "")
-    return f"{mean:+.4f}" + (f" ± {std:.4f}" if std is not None else "")
-
-out = Path(sys.argv[1])
-print(f"{'rule':9s} {'objective':15s} {'mean gain':>18s} {'harmful':>15s} "
-      f"{'beneficial':>15s} {'learning gap':>13s} {'G_full':>8s} {'G* (Bayes)':>11s}")
-for path in sorted(out.glob("test_*.json")):
-    report = json.loads(path.read_text())
-    for g in report["across_seeds"]:
-        split = [m["bayes_split"] for m in report["models"]
-                 if m["rule"] == g["rule"] and "bayes_split" in m]
-        gap = sum(s["learning_gap"]["mean"] for s in split) / len(split) if split else None
-        star = split[0]["bayes_optimal_gain"]["mean"] if split else None
-        full = report["baselines"][g["rule"]]["full_information_gain"]["mean"]
-        print(f"{g['rule']:9s} {g['objective']:15s} {fmt(g['mean_gain']):>18s} "
-              f"{fmt(g['harmful_rate'], True):>15s} {fmt(g['beneficial_rate'], True):>15s} "
-              f"{(f'{gap:+.4f}' if gap is not None else '-'):>13s} {full:+8.4f} "
-              f"{(f'{star:+.4f}' if star is not None else '-'):>11s}")
-print("\nLearning gap and G* are on the Bayes subset of the test set; G_full is on all of it.")
-EOF
+echo "== Done: per-model results and summaries across seeds are in $OUT"

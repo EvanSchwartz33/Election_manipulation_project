@@ -12,21 +12,11 @@ Training objectives (--objective):
                   probability on the ballots that are optimal with full
                   information, loss (1 - P(optimal set))^2
 
-Policy: take the ballot with the highest score (predicted gain, or
-probability of being optimal). Play it only if its score beats her sincere
-ballot's score by more than a margin tau >= 0, otherwise vote sincerely.
-tau is tuned on validation data to maximise mean gain and stored with the
-checkpoint; results are reported at the tuned tau and at tau = 0.
-
-Metrics are computed from the full-information gain labels of the test
-elections: mean gain in seats over sincere voting (overall and on
-manipulable elections), how often she deviates and it helps or hurts, the
-share of deviations that are free-rides, regret against the
-full-information optimum, and, with --bayes, the split of that regret into
-missing information and learning error (see bayes_benchmark.py).
+The policy plays the ballot with the highest score (predicted gain, or
+probability of being optimal). Metrics use the realized gain of that ballot
+over sincere voting.
 """
 import argparse
-import copy
 import json
 import math
 from pathlib import Path
@@ -143,10 +133,6 @@ class ElectionMLP(nn.Module):
         return self.net(x)
 
 
-# ----------------------------------------------------------------------------
-# Objectives
-# ----------------------------------------------------------------------------
-
 def ballot_scores(output, sincere, objective):
     """What the policy ranks ballots by: predicted gain (value; her sincere
     ballot fixed at 0) or probability of being optimal (classification)."""
@@ -177,82 +163,47 @@ def train_epoch(model, loader, optimizer, device, objective):
     return total_loss / len(loader.dataset)
 
 
-# ----------------------------------------------------------------------------
-# Evaluation
-# ----------------------------------------------------------------------------
-
 @torch.no_grad()
-def collect(model, loader, device, objective):
-    """Run the model once over a dataset and keep what the policy metrics
-    need, so tau can be varied without rerunning it."""
+def evaluate(model, loader, device, objective, ballots):
+    """Same evaluator for validation and independent testing. The policy
+    plays the highest-scoring ballot; metrics use its realized gain over
+    sincere voting. Returns the metrics and each example's realized gain."""
     model.eval()
-    parts = {k: [] for k in ("loss", "abs_error", "choice", "margin",
-                             "gain_choice", "gain_best", "sincere")}
+    loss = absolute = 0.0
+    gain, best, choice, sincere_ids = [], [], [], []
     for X, y, sincere in loader:
         X, y, sincere = X.to(device), y.to(device), sincere.to(device)
         output = model(X)
         scores = ballot_scores(output, sincere, objective)
-        choice = scores.argmax(dim=1)
-        margin = (scores.gather(1, choice[:, None]) -
-                  scores.gather(1, sincere[:, None])).squeeze(1)
-        parts["loss"].append(objective_loss(output, y, sincere, objective))
-        parts["abs_error"].append((scores - y).abs().mean(dim=1))
-        parts["choice"].append(choice)
-        parts["margin"].append(margin)
-        parts["gain_choice"].append(y.gather(1, choice[:, None]).squeeze(1))
-        parts["gain_best"].append(y.max(dim=1).values)
-        parts["sincere"].append(sincere)
-    return {k: torch.cat(v).cpu().numpy().astype(np.float64 if v[0].is_floating_point() else np.int64)
-            for k, v in parts.items()}
-
-
-def policy_gains(col, tau):
-    """Realized gain over sincere voting of the policy with margin tau, per
-    example, and whether it deviated."""
-    deviate = (col["margin"] > tau) & (col["choice"] != col["sincere"])
-    return np.where(deviate, col["gain_choice"], 0.0), deviate
-
-
-def policy_metrics(col, tau, ballots, objective):
-    gain, deviate = policy_gains(col, tau)
+        selected = scores.argmax(dim=1)
+        loss += objective_loss(output, y, sincere, objective).sum().item()
+        absolute += (scores - y).abs().mean(dim=1).sum().item()
+        gain.append(y.gather(1, selected[:, None]).squeeze(1).cpu())
+        best.append(y.max(dim=1).values.cpu())
+        choice.append(selected.cpu())
+        sincere_ids.append(sincere.cpu())
+    gain, best, choice, sincere_ids = (torch.cat(v).numpy()
+                                       for v in (gain, best, choice, sincere_ids))
     n = len(gain)
-    manipulable = col["gain_best"] > TIE
-    played = np.where(deviate, col["choice"], col["sincere"])
-    free_ride = deviate & (ballots[played] <= ballots[col["sincere"]]).all(axis=1)
-    regret = col["gain_best"] - gain
+    deviate = choice != sincere_ids
+    manipulable = best > TIE
+    free_ride = deviate & (ballots[choice] <= ballots[sincere_ids]).all(axis=1)
     metrics = {
-        "tau": float(tau),
+        "loss": loss / n,
         "mean_gain": float(gain.mean()),
-        "mean_gain_se": float(gain.std(ddof=1) / math.sqrt(n)) if n > 1 else None,
         "mean_gain_manipulable": float(gain[manipulable].mean()) if manipulable.any() else None,
         "deviation_rate": float(deviate.mean()),
-        "beneficial_rate": float((deviate & (gain > TIE)).mean()),
-        "harmful_rate": float((deviate & (gain < -TIE)).mean()),
+        "beneficial_rate": float((gain > TIE).mean()),
+        "harmful_rate": float((gain < -TIE).mean()),
         "free_ride_share": float(free_ride.sum() / deviate.sum()) if deviate.any() else None,
-        "realized_regret": float(regret.mean()),
-        "realized_optimal_agreement": float((regret <= TIE).mean()),
-        "loss": float(col["loss"].mean()),
-        "examples": int(n),
+        "realized_regret": float((best - gain).mean()),
+        "realized_optimal_agreement": float((best - gain <= TIE).mean()),
+        "examples": n,
     }
     if objective == "value":
         metrics["mse"] = metrics["loss"]
-        metrics["mae"] = float(col["abs_error"].mean())
-    return metrics
-
-
-def tune_tau(col):
-    """The margin tau >= 0 that maximises mean gain on these examples
-    (largest such tau if several tie). Candidates are 0 and every positive
-    margin; tau = the largest margin means never deviating."""
-    margin = np.where(col["choice"] != col["sincere"], col["margin"], -np.inf)
-    order = np.argsort(-margin)
-    total = np.cumsum(col["gain_choice"][order])          # top-j deviations
-    candidates = np.concatenate([[0.0], np.unique(margin[margin > 0])])
-    # Number of examples with margin > tau, for each candidate tau.
-    k = np.searchsorted(-margin[order], -candidates, side="left")
-    gains = np.where(k > 0, total[np.maximum(k - 1, 0)], 0.0)
-    best = np.flatnonzero(gains >= gains.max() - 1e-9)[-1]
-    return float(candidates[best])
+        metrics["mae"] = absolute / n
+    return metrics, gain
 
 
 def get_device(name):
@@ -265,16 +216,11 @@ def get_device(name):
     return torch.device("cpu")
 
 
-# ----------------------------------------------------------------------------
-# Training
-# ----------------------------------------------------------------------------
-
 def train(data_path, labels_dir, rule, widths, objective="value", seeds=(42,),
           epochs=50, batch_size=64, lr=0.001, val_fraction=0.1, split_seed=42,
           output_dir="models", device="auto"):
     """Train every width with every seed on one common train/validation
-    split; keep each run's best validation-loss checkpoint, then tune tau
-    for it on the validation data."""
+    split; retain each run's best validation-loss checkpoint."""
     if not widths or min(widths) < 1 or epochs < 1 or batch_size < 1 or lr <= 0:
         raise ValueError("Widths, epochs, batch size and learning rate must be positive")
     if not 0 < val_fraction < 1:
@@ -302,41 +248,34 @@ def train(data_path, labels_dir, rule, widths, objective="value", seeds=(42,),
                                       generator=torch.Generator().manual_seed(seed))
             model = ElectionMLP(c, width, L).to(dev)
             optimizer = torch.optim.Adam(model.parameters(), lr=lr)
-            best, best_epoch, best_state = float("inf"), None, None
+            best = float("inf")
+            best_metrics = None
+            best_epoch = None
             history = []
+            checkpoint = output / f"{rule}_{objective}_c{c}_w{width}_s{seed}.pt"
             params = sum(p.numel() for p in model.parameters())
             for epoch in range(1, epochs+1):
                 train_loss = train_epoch(model, train_loader, optimizer, dev, objective)
-                col = collect(model, val_loader, dev, objective)
-                val_loss = float(col["loss"].mean())
-                if not math.isfinite(val_loss):
+                metrics, _ = evaluate(model, val_loader, dev, objective, ballots)
+                if not math.isfinite(metrics["loss"]):
                     raise RuntimeError("Non-finite validation loss")
-                history.append({"epoch": epoch, "train_loss": train_loss, "val_loss": val_loss,
-                                "val_mean_gain_tau0": float(policy_gains(col, 0.0)[0].mean())})
-                if val_loss < best:
-                    best, best_epoch = val_loss, epoch
-                    best_state = copy.deepcopy(model.state_dict())
-                print(f"seed={seed} width={width:4d} epoch={epoch:3d} "
-                      f"train_loss={train_loss:.6f} val_loss={val_loss:.6f}")
-            model.load_state_dict(best_state)
-            col = collect(model, val_loader, dev, objective)
-            tau = tune_tau(col)
-            checkpoint = output / f"{rule}_{objective}_c{c}_w{width}_s{seed}.pt"
-            torch.save({"model_state_dict": best_state, "n_candidates": c,
-                        "width": width, "voter_scale": VOTER_SCALE, "rule": rule,
-                        "objective": objective, "max_approvals": L, "seed": seed,
-                        "tau": tau, "best_epoch": best_epoch}, checkpoint)
-            validation = {"at_tau": policy_metrics(col, tau, ballots, objective),
-                          "at_tau0": policy_metrics(col, 0.0, ballots, objective)}
-            print(f"seed={seed} width={width:4d} best epoch {best_epoch}: tau={tau:.4g}, "
-                  f"validation mean gain {validation['at_tau']['mean_gain']:+.4f} "
-                  f"(tau=0: {validation['at_tau0']['mean_gain']:+.4f})")
+                history.append({"epoch": epoch, "train_loss": train_loss, **metrics})
+                if metrics["loss"] < best:
+                    best = metrics["loss"]
+                    best_metrics = metrics
+                    best_epoch = epoch
+                    torch.save({"model_state_dict": model.state_dict(), "n_candidates": c,
+                                "width": width, "voter_scale": VOTER_SCALE, "rule": rule,
+                                "objective": objective, "max_approvals": L, "seed": seed,
+                                "best_epoch": epoch}, checkpoint)
+                print(f"seed={seed} width={width:4d} epoch={epoch:3d} train_loss={train_loss:.6f} "
+                      f"val_loss={metrics['loss']:.6f} val_mean_gain={metrics['mean_gain']:+.4f}")
             summary.append({"width": width, "seed": seed, "parameters": params,
                             "best_epoch": best_epoch, "checkpoint": str(checkpoint),
-                            "tau": tau, "validation": validation, "history": history})
-    by_width = {w: np.mean([r["validation"]["at_tau"]["mean_gain"]
-                            for r in summary if r["width"] == w]) for w in widths}
-    best_width = max(by_width, key=by_width.get)
+                            "validation": best_metrics, "history": history})
+    by_width = {w: np.mean([r["validation"]["loss"] for r in summary if r["width"] == w])
+                for w in widths}
+    best_width = min(by_width, key=by_width.get)
     with (output / f"{rule}_{objective}_c{c}_training_results.json").open("w", encoding="utf-8") as f:
         json.dump({"n_candidates": c, "train_examples": len(train_set),
                    "validation_examples": len(val_set), "split_seed": split_seed,
@@ -344,23 +283,13 @@ def train(data_path, labels_dir, rule, widths, objective="value", seeds=(42,),
                    "epochs": epochs, "rule": rule, "objective": objective,
                    "max_approvals": L, "models": summary, "best_width": best_width},
                   f, indent=2, allow_nan=False)
-    print(f"Best validation mean gain: width={best_width} ({by_width[best_width]:+.4f}, "
+    print(f"Best validation loss: width={best_width} ({by_width[best_width]:.6f}, "
           f"mean over {len(seeds)} seed(s))")
     return summary
 
 
-# ----------------------------------------------------------------------------
-# Testing
-# ----------------------------------------------------------------------------
-
-def _mean_se(x):
-    x = np.asarray(x, dtype=np.float64)
-    se = float(x.std(ddof=1) / math.sqrt(len(x))) if len(x) > 1 else None
-    return {"mean": float(x.mean()), "se": se}
-
-
 SEED_METRICS = ("mean_gain", "mean_gain_manipulable", "deviation_rate", "beneficial_rate",
-                "harmful_rate", "free_ride_share", "realized_regret", "tau")
+                "harmful_rate", "free_ride_share", "realized_regret")
 
 
 def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
@@ -380,41 +309,34 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
             raise ValueError("Old utility checkpoint; train a new gain model first")
         rule = checkpoint["rule"]
         objective = checkpoint.get("objective", "value")
-        tau = checkpoint.get("tau", 0.0)
         if rule not in datasets:
             datasets[rule] = load_dataset(data_path, labels_dir, rule,
                                           checkpoint["voter_scale"], checkpoint["n_candidates"],
                                           checkpoint["max_approvals"])
         dataset, c, L = datasets[rule]
-        ballots = ballot_list(c, L)
+        best = dataset.tensors[1].max(dim=1).values.numpy()
+        baselines[rule] = {"full_information_gain": float(best.mean()),
+                           "always_sincere_gain": 0.0}
         model = ElectionMLP(c, checkpoint["width"], L).to(dev)
         model.load_state_dict(checkpoint["model_state_dict"])
-        col = collect(model, DataLoader(dataset, batch_size=batch_size, shuffle=False),
-                      dev, objective)
-        if rule not in baselines:
-            baselines[rule] = {"full_information_gain": _mean_se(col["gain_best"]),
-                               "always_sincere_gain": 0.0, "examples": len(dataset)}
+        metrics, gain = evaluate(model, DataLoader(dataset, batch_size=batch_size, shuffle=False),
+                                 dev, objective, ballot_list(c, L))
         result = {"model": str(path), "rule": rule, "objective": objective,
                   "width": checkpoint["width"], "seed": checkpoint.get("seed"),
-                  "test": policy_metrics(col, tau, ballots, objective),
-                  "test_tau0": policy_metrics(col, 0.0, ballots, objective)}
+                  "test": metrics}
         if bayes is not None and f"{rule}_gain" in bayes.files:
-            idx = bayes["elections"]
-            ours = policy_gains(col, tau)[0][idx]
-            star = bayes[f"{rule}_gain"]
+            idx, star = bayes["elections"], bayes[f"{rule}_gain"]
             result["bayes_split"] = {
                 "elections": int(len(idx)),
-                "full_information_gain": _mean_se(col["gain_best"][idx]),
-                "bayes_optimal_gain": _mean_se(star),
-                "model_gain": _mean_se(ours),
-                "information_gap": _mean_se(col["gain_best"][idx] - star),
-                "learning_gap": _mean_se(star - ours),
+                "full_information_gain": float(best[idx].mean()),
+                "bayes_optimal_gain": float(star.mean()),
+                "model_gain": float(gain[idx].mean()),
+                "information_gap": float((best[idx] - star).mean()),
+                "learning_gap": float((star - gain[idx]).mean()),
             }
         models.append(result)
-        t = result["test"]
-        print(f"{path}: mean gain {t['mean_gain']:+.4f} (tau={tau:.4g}), "
-              f"harmful {t['harmful_rate']:.2%}, beneficial {t['beneficial_rate']:.2%}; "
-              f"tau=0: {result['test_tau0']['mean_gain']:+.4f}")
+        print(f"{path}: mean gain {metrics['mean_gain']:+.4f}, "
+              f"harmful {metrics['harmful_rate']:.2%}, beneficial {metrics['beneficial_rate']:.2%}")
     groups = {}
     for r in models:
         groups.setdefault((r["rule"], r["objective"], r["width"]), []).append(r)
