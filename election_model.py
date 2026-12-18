@@ -28,67 +28,23 @@ def encode_inputs(election, poll, sincere, voter_scale=VOTER_SCALE):
     ], dtype=np.float32)
 
 
-def load_dataset(path, labels_dir, rule, poll_fraction, poll_seed=0, voter_scale=VOTER_SCALE,
-                 expected_candidates=None, expected_max_approvals=None):
-    if rule not in RULES:
-        raise ValueError(f"Unknown rule: {rule}")
+def load_dataset(path, labels_dir, rule, poll_fraction, poll_seed=0, voter_scale=VOTER_SCALE):
     with Path(path).open(encoding="utf-8") as f:
         elections = json.load(f)
-    if not isinstance(elections, list) or not elections:
-        raise ValueError("Expected a nonempty JSON array of elections")
     folder = Path(labels_dir)
     meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
     c = len(elections[0]["prior"])
     L = meta["max_approvals"]
-    if meta["m"] != c or meta["n_elections"] != len(elections):
-        raise ValueError("Label metadata does not match election file")
-    if meta["seats"] != SEATS or L != SEATS:
-        raise ValueError("This simulator/model requires three seats and three ordinary approvals")
-    if expected_candidates is not None and c != expected_candidates:
-        raise ValueError("Candidate count differs from checkpoint")
-    if expected_max_approvals is not None and L != expected_max_approvals:
-        raise ValueError("Maximum approvals differs from checkpoint")
-    if rule not in meta["rules"]:
-        raise ValueError(f"Rule {rule} missing from label metadata")
     ballots = np.load(folder / "ballots.npy", allow_pickle=False)
-    if not np.array_equal(ballots, ballot_list(c, L)) or len(ballots) != meta["n_ballots"]:
-        raise ValueError("Unexpected ballot-column ordering or count")
     sincere_ids = np.load(folder / "sincere.npy", allow_pickle=False)
     N = len(elections)
-    if (sincere_ids.shape != (N,) or sincere_ids.dtype.kind not in "iu" or
-        np.any(sincere_ids < 0) or np.any(sincere_ids >= len(ballots))):
-        raise ValueError("Invalid sincere ballot indices")
     sincere = ballots[sincere_ids]
-    if (np.any(sincere.sum(axis=1) != L) or
-        any(np.ptp(np.flatnonzero(row)) != L - 1 for row in sincere)):
-        raise ValueError("Sincere ballots must be contiguous and have three approvals")
     y = np.load(folder / f"{rule}.npy", mmap_mode="r", allow_pickle=False)
-    if y.shape != (N, len(ballots)) or not np.isfinite(y).all():
-        raise ValueError("Invalid gain label matrix")
-    if not np.allclose(y[np.arange(N), sincere_ids], 0, atol=1e-6):
-        raise ValueError("Sincere ballot gains must be zero")
     X = np.empty((N, 3*c + 1), dtype=np.float32)
-    for i, e in enumerate(elections):
-        try:
-            for field in ("prior", "final_counts"):
-                if len(e[field]) != c:
-                    raise ValueError(f"{field} has wrong candidate count")
-            n = e["n_voters"]
-            final = np.asarray(e["final_counts"], dtype=np.float64)
-            if (not isinstance(n, int) or not 1 <= n <= 20 or
-                not np.isfinite(final).all() or np.any(final < 0) or np.any(final > n) or
-                np.any(final != np.floor(final)) or final.sum() != L*n):
-                raise ValueError("Invalid tallies; n_voters must count ordinary voters only")
-            p = np.asarray(e["prior"], dtype=np.float64)
-            if not np.isfinite(p).all() or np.any(p < 0) or not np.isclose(p.sum(), 1.0):
-                raise ValueError("prior must be a probability distribution")
-        except (ValueError, KeyError, TypeError) as exc:
-            raise ValueError(f"Election {i}: {exc}") from exc
     intervals, counts, _, _ = other_voters(elections)
     polls = draw_polls(counts, poll_fraction, np.random.default_rng(poll_seed)) @ intervals
     for i, e in enumerate(elections):
         X[i] = encode_inputs(e, polls[i], sincere[i], voter_scale)
-    # Copy the labels into writable float32 storage for PyTorch.
     dataset = TensorDataset(torch.from_numpy(X),
                             torch.from_numpy(np.array(y, dtype=np.float32)),
                             torch.from_numpy(sincere_ids.astype(np.int64)))
@@ -201,13 +157,7 @@ def get_device(name):
 def train(data_path, labels_dir, rule, widths, poll_fraction, objective="value", seeds=(42,),
           epochs=50, batch_size=64, lr=0.001, val_fraction=0.1, split_seed=42,
           poll_seed=0, output_dir="models", device="auto"):
-    if not widths or min(widths) < 1 or epochs < 1 or batch_size < 1 or lr <= 0:
-        raise ValueError("Widths, epochs, batch size and learning rate must be positive")
-    if not 0 < val_fraction < 1:
-        raise ValueError("Validation fraction must be between zero and one")
     dataset, c, L, voters = load_dataset(data_path, labels_dir, rule, poll_fraction, poll_seed)
-    if len(dataset) < 2:
-        raise ValueError("At least two elections are needed for training and validation")
     n_val = max(1, min(len(dataset)-1, round(len(dataset)*val_fraction)))
     train_set, val_set = random_split(dataset, [len(dataset)-n_val, n_val],
                                       generator=torch.Generator().manual_seed(split_seed))
@@ -277,8 +227,6 @@ SEED_METRICS = ("mean_gain", "mean_gain_manipulable", "deviation_rate", "benefic
 
 def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
          bayes_path=None, output_path=None, poll_seed=0):
-    if batch_size < 1:
-        raise ValueError("Batch size must be positive")
     if isinstance(model_paths, (str, Path)):
         model_paths = [model_paths]
     dev = get_device(device)
@@ -292,8 +240,7 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
         objective = checkpoint["objective"]
         if (rule, f) not in datasets:
             datasets[rule, f] = load_dataset(data_path, labels_dir, rule, f, poll_seed,
-                                             checkpoint["voter_scale"], checkpoint["n_candidates"],
-                                             checkpoint["max_approvals"])
+                                             checkpoint["voter_scale"])
         dataset, c, L, _ = datasets[rule, f]
         best = dataset.tensors[1].max(dim=1).values.numpy()
         baselines[rule] = {"full_information_gain": float(best.mean()),
