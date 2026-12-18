@@ -1,37 +1,3 @@
-#!/usr/bin/env python3
-"""Compute training labels (gains) for elections made by election_simulator.py.
-
-Run:  python3 make_labels.py elections.json -o labels --seed 0
-
-What the labels are
--------------------
-Each election gets one manipulator, an extra voter whose sincere ballot is
-drawn exactly like the other voters' ballots (election_simulator's
-generate_ballot with the election's prior). She may submit any ballot with
-at most as many approvals as the other voters' ballots have, including fewer.
-The committee size is election_simulator.SEATS. For each ballot b she could submit, the label is
-
-gain = (expected number of her sincerely approved candidates who win when she submits b)
-        - (the same when she votes sincerely)
-
-so her sincere ballot's gain is 0. The other voters are the n_voters voters
-in final_counts.
-
-Output folder
------------------------------------------------------------------------
-  <rule>.npy     float32 (N, B): row e is election e's label, one gain per
-                 ballot (B = 576 for 15 candidates and L = 3)
-  ballots.npy    int8 (B, m): row j marks the candidates of the ballot in
-                 column j. Order: by number of approvals, then
-                 lexicographically: {}, {0}, ..., {m-1}, {0,1}, {0,2}, ...,
-                 {m-L, ..., m-1}
-  sincere.npy    int64 (N,): column of her sincere ballot in election e
-  meta.json      m, seats, max_approvals, seed, rules
-
-In training:
-    y = np.load("labels/pav.npy", mmap_mode="r")[election_ids]
-    A = np.load("labels/ballots.npy")[np.load("labels/sincere.npy")[election_ids]]
-"""
 import argparse
 import json
 import random
@@ -47,8 +13,6 @@ CHUNK = 5000           # elections per progress line
 
 
 def intervals_from_tally(counts, length):
-    """Number of voters approving each interval {s, ..., s+length-1},
-    s = 0..m-length."""
     m = len(counts)
     x = []
     for j in range(m - length + 1):
@@ -57,9 +21,6 @@ def intervals_from_tally(counts, length):
 
 
 def other_voters(elections):
-    """The other voters' ballots: the possible intervals as 0/1 rows
-    (m-L+1, m), how many voters cast each in every election (N, m-L+1),
-    m and L. L, the approvals per ballot, is total approvals / n_voters."""
     m = len(elections[0]["final_counts"])
     L = sum(elections[0]["final_counts"]) // elections[0]["n_voters"]
     x = np.array([intervals_from_tally(e["final_counts"], L)
@@ -70,17 +31,11 @@ def other_voters(elections):
 
 
 def draw_polls(counts, fraction, rng):
-    """A poll of a fraction of the other voters in each election (n voters:
-    round(fraction * n) of them, halves rounded up), chosen uniformly
-    without replacement: how many polled voters cast each interval ballot,
-    (N, m-L+1). `counts` comes from other_voters; multiply the result by
-    its `intervals` to get the poll's approvals per candidate."""
     return np.array([rng.multivariate_hypergeometric(c, int(fraction * c.sum() + 0.5))
                      for c in counts])
 
 
 def draw_manipulators(elections, m, seed):
-    """Her sincere ballot in each election, drawn from its prior: (N, m) 0/1."""
     rng = random.Random(seed)
     sincere = np.zeros((len(elections), m), dtype=np.int64)
     for i, e in enumerate(elections):
@@ -95,7 +50,6 @@ def _duration(seconds):
 
 def write_labels(elections, folder, rules=RULES, seed=0, seats=SEATS,
                  progress=False):
-    """Compute labels and write them to `folder` (see module docstring)."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     intervals, counts, m, L = other_voters(elections)
