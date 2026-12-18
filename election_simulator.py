@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import argparse
 import json
 import math
@@ -14,7 +13,7 @@ MAX_OBSERVED_VOTERS = MAX_VOTERS
 
 
 def generate_prior(rng, n_candidates=DEFAULT_CANDIDATES):
-    """create the prior distribution"""
+
     if n_candidates < SEATS:
         raise ValueError('Number of candidates must be at least 3')
     weights = [rng.gammavariate(1.0, 1.0) for _ in range(n_candidates)]
@@ -23,7 +22,7 @@ def generate_prior(rng, n_candidates=DEFAULT_CANDIDATES):
 
 
 def weighted_choice(rng, candidates, weights):
-    """determines random candidate chosen from distribution"""
+
     draw = rng.uniform(0.0, sum(weights))
     cumulative = 0.0
     for candidate, weight in zip(candidates, weights):
@@ -34,9 +33,7 @@ def weighted_choice(rng, candidates, weights):
 
 
 def generate_ranking(rng, prior, length):
-    """Generates a prefix of a single-peaked preferences where only candidates on either 
-    side of the randomly chosen candidate are valid
-    """
+
     n_candidates = len(prior)
     if n_candidates < SEATS:
         raise ValueError('Number of candidates must be at least 3')
@@ -66,7 +63,7 @@ def generate_ranking(rng, prior, length):
 
 
 def generate_ballot(rng, prior):
-    """Returns the truthful top three candidates of an ordinary voter"""
+
     return generate_ranking(rng, prior, SEATS)
 
 
