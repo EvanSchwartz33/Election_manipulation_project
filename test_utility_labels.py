@@ -1,9 +1,3 @@
-"""Check the labels against the abcvoting library.
-
-Run:  python3 test_utility_labels.py [n_elections]
-Needs numpy and abcvoting (pip install numpy abcvoting), and
-election_simulator.py in the same folder.
-"""
 import random
 import sys
 import tempfile
@@ -21,8 +15,6 @@ from utility_labels import RULES, ballot_list, election_gains
 
 
 def abc_value(ballots, sincere, rule, k):
-    """Exact expected number of her approved winners, from abcvoting.
-    `ballots`: 0/1 rows, everyone's (hers included)."""
     prof = Profile(num_cand=len(sincere))
     for b in ballots:
         prof.add_voter([int(c) for c in np.flatnonzero(b)])
@@ -38,7 +30,6 @@ def abc_value(ballots, sincere, rule, k):
 
 
 def abc_gains(others, sincere, rule, max_approvals, k):
-    """Gains in ballot_list order; `others`: one 0/1 row per voter."""
     v = abc_value(list(others) + [sincere], sincere, rule, k)
     return np.array([float(abc_value(list(others) + [b], sincere, rule, k) - v)
                      for b in ballot_list(len(sincere), max_approvals)])
@@ -56,11 +47,10 @@ def random_ballot(rng, m, size):
 
 
 def check_folder(folder, els, m, L, k):
-    """Compare a make_labels output folder with abcvoting."""
     ok = True
     ballots = np.load(Path(folder) / "ballots.npy")
     expected = [c for r in range(L + 1) for c in combinations(range(m), r)]
-    ok &= [tuple(np.flatnonzero(b)) for b in ballots] == expected   # order
+    ok &= [tuple(np.flatnonzero(b)) for b in ballots] == expected
     sincere = np.load(Path(folder) / "sincere.npy")
     intervals = [tuple(range(s, s + L)) for s in range(m - L + 1)]
     for rule in RULES:

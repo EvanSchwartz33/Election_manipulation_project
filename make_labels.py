@@ -9,7 +9,7 @@ import numpy as np
 from election_simulator import SEATS, generate_ballot
 from utility_labels import RULES, ballot_list, election_gains
 
-CHUNK = 5000           # elections per progress line
+CHUNK = 5000
 
 
 def intervals_from_tally(counts, length):
@@ -90,17 +90,14 @@ def write_labels(elections, folder, rules=RULES, seed=0, seats=SEATS,
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__,
-                                formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("elections", type=Path, help="JSON from election_simulator.py")
-    p.add_argument("-o", "--output", type=Path, default=Path("labels"),
-                   help="output folder (default: labels)")
-    p.add_argument("--seed", type=int, default=0,
-                   help="seed for drawing each election's manipulator")
+    p = argparse.ArgumentParser()
+    p.add_argument("elections", type=Path)
+    p.add_argument("-o", "--output", type=Path, default=Path("labels"))
+    p.add_argument("--seed", type=int, default=0)
     p.add_argument("--rules", nargs="+", choices=RULES, default=list(RULES))
     args = p.parse_args()
 
-    elections = json.loads(args.elections.read_text(encoding="utf-8"))
+    elections = json.loads(args.elections.read_text())
     meta = write_labels(elections, args.output, args.rules, args.seed,
                         progress=True)
     print(f"{len(elections):,} elections, {meta['m']} candidates, "

@@ -1,41 +1,4 @@
 #!/usr/bin/env bash
-# Width x poll fraction sweep. Simulates and labels one set of elections,
-# used for every poll fraction, so only the poll differs. A poll fraction f
-# shows her round(f * n) of the n other voters (0 = no information, 1 = full
-# information). Then the Bayes-optimal benchmark for every fraction, one
-# process each, and after those, both objectives for every rule and width,
-# one process per fraction and rule, each tested against its fraction's
-# benchmark. Every process has its own log in $DATA and writes its own files.
-#
-# Run:    bash run_experiments.sh
-# Quick:  TRAIN=2000 TEST=1000 FRACTIONS="0 0.5" WIDTHS="16 64" EPOCHS=3 BAYES_ELECTIONS=10 \
-#             DRAWS=50 DATA=/tmp/sweep OUT=/tmp/sweep_results bash run_experiments.sh
-# Resume an interrupted run (same settings, DATA and OUT), reusing its
-# elections, labels and Bayes benchmarks and skipping finished models:
-#         RESUME=1 DATA=... OUT=... bash run_experiments.sh
-# The proposal's scale: TRAIN=220000 TEST=100000 SEEDS="0 1 2 3 4"
-#
-# Settings (environment variables; defaults in brackets):
-#   FRACTIONS        poll fractions, one set of models each      ["0 0.25 0.5 0.75 1"]
-#   RESUME           1 = reuse the elections, labels and Bayes benchmarks in
-#                    DATA and OUT, and skip every rule, objective and fraction
-#                    whose test results are already in OUT                 [0]
-#   MIN_VOTERS       minimum voters per election (the simulator's -t; it
-#                    never goes below 5, and the maximum is 20)        [5]
-#   CANDIDATES       number of candidates                              [15]
-#   TRAIN            training + validation elections                   [22000]
-#   VAL_FRACTION     share of TRAIN used for validation                [0.0909, i.e. 2,000]
-#   TEST             test elections                                    [10000]
-#   SEEDS            training seeds                                    ["0"]
-#   WIDTHS           hidden layer widths                ["16 32 64 128 256 512 1024"]
-#   EPOCHS, BATCH    epochs and batch size                             [50, 64]
-#   BAYES_ELECTIONS  test elections for the Bayes benchmark, per fraction   [300]
-#   DRAWS            random completions per Bayes estimate             [2000]
-#   DATA             elections, labels, checkpoints and logs (git ignores data/)  [data/sweep]
-#   OUT              results, meant to be committed                    [results/sweep]
-#   PYTHON           interpreter                                       [python3]
-# Training polls are redrawn every epoch; validation and test polls are drawn
-# once (seed 0), the same for every model and for the Bayes benchmark.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -55,7 +18,7 @@ DRAWS=${DRAWS:-2000}
 DATA=${DATA:-data/sweep}
 OUT=${OUT:-results/sweep}
 PYTHON=${PYTHON:-python3}
-export PYTHONUNBUFFERED=1   # logs show progress as it happens
+export PYTHONUNBUFFERED=1
 mkdir -p "$DATA" "$OUT"
 
 if [ "$RESUME" != 1 ]; then
@@ -68,7 +31,7 @@ if [ "$RESUME" != 1 ]; then
     $PYTHON make_labels.py "$DATA/test.json" -o "$DATA/test_labels" --seed 12
 
     for f in $FRACTIONS; do
-        f=$(printf '%g' "$f")   # same spelling as the file names election_model.py writes
+        f=$(printf '%g' "$f")
         echo "== Poll fraction $f: Bayes-optimal benchmark on the first $BAYES_ELECTIONS test elections, log in $DATA/log_f${f}_bayes.txt"
         $PYTHON bayes_benchmark.py --data "$DATA/test.json" --labels "$DATA/test_labels" \
             --poll-fraction "$f" --elections "$BAYES_ELECTIONS" --draws "$DRAWS" \
@@ -107,4 +70,4 @@ for f in $FRACTIONS; do
     done
 done
 wait
-echo "== Done: results are in $OUT (a log in $DATA without a 'done' line at the end failed)"
+echo "== Done: results are in $OUT"

@@ -19,9 +19,6 @@ def _duration(seconds):
 
 
 def expected_gains(election, polled, intervals, sincere, rules, seats, draws, rng):
-    """Her expected gain from each ballot, per rule, given what she knows,
-    averaged over `draws` random completions of the unpolled voters.
-    `polled`: how many polled voters cast each interval ballot."""
     L = int(intervals[0].sum())
     unpolled = election["n_voters"] - polled.sum()
     totals = {rule: 0.0 for rule in rules}
@@ -36,30 +33,25 @@ def expected_gains(election, polled, intervals, sincere, rules, seats, draws, rn
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__,
-                                formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--data", type=Path, required=True, help="test JSON")
-    p.add_argument("--labels", type=Path, required=True, help="its label folder")
+    p = argparse.ArgumentParser()
+    p.add_argument("--data", type=Path, required=True)
+    p.add_argument("--labels", type=Path, required=True)
     p.add_argument("-o", "--output", type=Path, default=Path("bayes.npz"))
-    p.add_argument("--poll-fraction", type=float, required=True,
-                   help="share of the other voters in her poll (0 to 1)")
-    p.add_argument("--poll-seed", type=int, default=0,
-                   help="seed of the test polls; must match election_model.py test")
-    p.add_argument("--rules", nargs="+", help="default: every rule in the labels")
-    p.add_argument("--elections", type=int, default=1000,
-                   help="use the first N test elections (default 1000)")
-    p.add_argument("--draws", type=int, default=2000,
-                   help="random completions per test election (default 2000)")
+    p.add_argument("--poll-fraction", type=float, required=True)
+    p.add_argument("--poll-seed", type=int, default=0)
+    p.add_argument("--rules", nargs="+")
+    p.add_argument("--elections", type=int, default=1000)
+    p.add_argument("--draws", type=int, default=2000)
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
 
-    elections = json.loads(args.data.read_text(encoding="utf-8"))
-    meta = json.loads((args.labels / "meta.json").read_text(encoding="utf-8"))
+    elections = json.loads(args.data.read_text())
+    meta = json.loads((args.labels / "meta.json").read_text())
     rules = args.rules or meta["rules"]
     ballots = np.load(args.labels / "ballots.npy").astype(np.int64)
     sincere = np.load(args.labels / "sincere.npy")
     y = {r: np.load(args.labels / f"{r}.npy", mmap_mode="r") for r in rules}
-    N = min(args.elections, len(elections))
+    N = args.elections
     intervals, counts, _, _ = other_voters(elections)
     polls = draw_polls(counts, args.poll_fraction, np.random.default_rng(args.poll_seed))
     rng = random.Random(args.seed)

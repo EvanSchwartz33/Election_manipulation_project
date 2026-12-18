@@ -11,15 +11,13 @@ from torch.utils.data import DataLoader, TensorDataset, random_split
 from make_labels import draw_polls, other_voters
 from utility_labels import RULES, ballot_list
 
-SEATS = 3
 VOTER_SCALE = 20.0
 DEFAULT_WIDTHS = [16, 32, 64, 128, 256, 512, 1024]
 OBJECTIVES = ("value", "classification")
-TIE = 1e-6  # gains closer than this count as equal (labels are float32)
+TIE = 1e-6
 
 
 def encode_inputs(election, poll, sincere, voter_scale=VOTER_SCALE):
-    """Features: ordinary-voter count, prior, poll counts, sincere approval mask."""
     return np.asarray([
         election["n_voters"] / voter_scale,
         *election["prior"],
@@ -29,17 +27,16 @@ def encode_inputs(election, poll, sincere, voter_scale=VOTER_SCALE):
 
 
 def load_dataset(path, labels_dir, rule, poll_fraction, poll_seed=0, voter_scale=VOTER_SCALE):
-    with Path(path).open(encoding="utf-8") as f:
-        elections = json.load(f)
+    elections = json.loads(Path(path).read_text())
     folder = Path(labels_dir)
-    meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+    meta = json.loads((folder / "meta.json").read_text())
     c = len(elections[0]["prior"])
     L = meta["max_approvals"]
-    ballots = np.load(folder / "ballots.npy", allow_pickle=False)
-    sincere_ids = np.load(folder / "sincere.npy", allow_pickle=False)
+    ballots = np.load(folder / "ballots.npy")
+    sincere_ids = np.load(folder / "sincere.npy")
     N = len(elections)
     sincere = ballots[sincere_ids]
-    y = np.load(folder / f"{rule}.npy", mmap_mode="r", allow_pickle=False)
+    y = np.load(folder / f"{rule}.npy", mmap_mode="r")
     X = np.empty((N, 3*c + 1), dtype=np.float32)
     intervals, counts, _, _ = other_voters(elections)
     polls = draw_polls(counts, poll_fraction, np.random.default_rng(poll_seed)) @ intervals
@@ -83,7 +80,6 @@ def ballot_scores(output, sincere, objective):
 
 
 def objective_loss(output, y, sincere, objective):
-    """Per-example loss of the training objective."""
     if objective == "value":
         return (ballot_scores(output, sincere, objective) - y).square().mean(dim=1)
     optimal = y >= y.max(dim=1, keepdim=True).values - TIE
@@ -158,7 +154,7 @@ def train(data_path, labels_dir, rule, widths, poll_fraction, objective="value",
           epochs=50, batch_size=64, lr=0.001, val_fraction=0.1, split_seed=42,
           poll_seed=0, output_dir="models", device="auto"):
     dataset, c, L, voters = load_dataset(data_path, labels_dir, rule, poll_fraction, poll_seed)
-    n_val = max(1, min(len(dataset)-1, round(len(dataset)*val_fraction)))
+    n_val = round(len(dataset) * val_fraction)
     train_set, val_set = random_split(dataset, [len(dataset)-n_val, n_val],
                                       generator=torch.Generator().manual_seed(split_seed))
     ballots = ballot_list(c, L)
@@ -188,8 +184,6 @@ def train(data_path, labels_dir, rule, widths, poll_fraction, objective="value",
                 redraw_polls(dataset, train_set.indices, voters, poll_fraction, poll_rng)
                 train_loss = train_epoch(model, train_loader, optimizer, dev, objective)
                 metrics, _ = evaluate(model, val_loader, dev, objective, ballots)
-                if not math.isfinite(metrics["loss"]):
-                    raise RuntimeError("Non-finite validation loss")
                 history.append({"epoch": epoch, "train_loss": train_loss, **metrics})
                 if metrics["loss"] < best:
                     best = metrics["loss"]
@@ -207,8 +201,7 @@ def train(data_path, labels_dir, rule, widths, poll_fraction, objective="value",
     by_width = {w: np.mean([r["validation"]["loss"] for r in summary if r["width"] == w])
                 for w in widths}
     best_width = min(by_width, key=by_width.get)
-    with (output / f"{rule}_{objective}_c{c}_f{poll_fraction:g}_training_results.json").open(
-            "w", encoding="utf-8") as f:
+    with (output / f"{rule}_{objective}_c{c}_f{poll_fraction:g}_training_results.json").open("w") as f:
         json.dump({"n_candidates": c, "poll_fraction": poll_fraction, "validation_poll_seed": poll_seed,
                    "train_examples": len(train_set),
                    "validation_examples": len(val_set), "split_seed": split_seed,
@@ -227,15 +220,11 @@ SEED_METRICS = ("mean_gain", "mean_gain_manipulable", "deviation_rate", "benefic
 
 def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
          bayes_path=None, output_path=None, poll_seed=0):
-    if isinstance(model_paths, (str, Path)):
-        model_paths = [model_paths]
     dev = get_device(device)
     bayes = np.load(bayes_path) if bayes_path else None
     datasets, baselines, models, gains = {}, {}, [], {}
     for path in model_paths:
         checkpoint = torch.load(path, map_location=dev, weights_only=True)
-        if "rule" not in checkpoint or "max_approvals" not in checkpoint:
-            raise ValueError("Old utility checkpoint; train a new gain model first")
         rule, f = checkpoint["rule"], checkpoint["poll_fraction"]
         objective = checkpoint["objective"]
         if (rule, f) not in datasets:
@@ -283,44 +272,37 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
     print(json.dumps({"baselines": baselines, "across_seeds": across_seeds}, indent=2))
     if output_path:
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-        Path(output_path).write_text(json.dumps(report, indent=2, allow_nan=False),
-                                     encoding="utf-8")
+        Path(output_path).write_text(json.dumps(report, indent=2, allow_nan=False))
         np.savez(Path(output_path).with_suffix(".npz"), **gains)
     return report
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
-    p = commands.add_parser("train", help="Train one or more widths and seeds")
+    p = commands.add_parser("train")
     p.add_argument("--data", required=True)
-    p.add_argument("--labels", required=True, help="Label folder from make_labels.py")
+    p.add_argument("--labels", required=True)
     p.add_argument("--rule", choices=RULES, required=True)
     p.add_argument("--objective", choices=OBJECTIVES, default="value")
-    p.add_argument("--poll-fraction", type=float, required=True,
-                   help="Share of the other voters in her poll (0 to 1); "
-                        "training polls are redrawn every epoch")
-    p.add_argument("--poll-seed", type=int, default=0, help="Seed of the validation polls")
+    p.add_argument("--poll-fraction", type=float, required=True)
+    p.add_argument("--poll-seed", type=int, default=0)
     p.add_argument("--widths", nargs="+", type=int, default=DEFAULT_WIDTHS)
-    p.add_argument("--seeds", nargs="+", type=int, default=[42],
-                   help="Training seeds (initialisation and shuffling)")
+    p.add_argument("--seeds", nargs="+", type=int, default=[42])
     p.add_argument("--epochs", type=int, default=50)
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--lr", type=float, default=0.001)
     p.add_argument("--val-fraction", type=float, default=0.1)
-    p.add_argument("--split-seed", type=int, default=42,
-                   help="Seed of the train/validation split, shared by all training seeds")
+    p.add_argument("--split-seed", type=int, default=42)
     p.add_argument("--output-dir", default="models")
     p.add_argument("--device", default="auto")
-    p = commands.add_parser("test", help="Evaluate checkpoints on a separate dataset")
+    p = commands.add_parser("test")
     p.add_argument("--data", required=True)
-    p.add_argument("--labels", required=True, help="Label folder for the test JSON")
-    p.add_argument("--model", nargs="+", required=True, help="One or more checkpoints")
-    p.add_argument("--bayes", help="Output of bayes_benchmark.py for this test set")
-    p.add_argument("--output", help="Write the full report to this JSON file")
-    p.add_argument("--poll-seed", type=int, default=0,
-                   help="Seed of the test polls (same seed = same polls for every model)")
+    p.add_argument("--labels", required=True)
+    p.add_argument("--model", nargs="+", required=True)
+    p.add_argument("--bayes")
+    p.add_argument("--output")
+    p.add_argument("--poll-seed", type=int, default=0)
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--device", default="auto")
     args = parser.parse_args()
