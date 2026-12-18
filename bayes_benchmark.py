@@ -1,26 +1,3 @@
-#!/usr/bin/env python3
-"""Bayes-optimal benchmark G*(f): the best expected gain any policy can get
-from what the manipulator knows (the prior, the number of voters, the poll
-and her own ballot).
-
-Her expected gain from a ballot averages its gain over every way the
-unpolled voters could vote. There are far too many of those to list (17
-million for 15 unpolled voters), so this averages over `draws` random ones
-instead, each unpolled ballot drawn from the election's prior with
-election_simulator's generate_ballot; the polled voters' ballots are known
-from the poll. The polls are drawn exactly as election_model.py test draws
-them (same --poll-fraction and --poll-seed give the same polls, so use the
-same values in both). The Bayes
-policy plays the ballot with the highest average gain if it is positive,
-otherwise her sincere ballot, and its realized gain is read from the true
-labels, as for the networks.
-
-Run:  python3 bayes_benchmark.py --data data/test.json --labels data/test_labels \\
-          --poll-fraction 0.5 -o results/bayes.npz
-Then: python3 election_model.py test ... --bayes results/bayes.npz
-splits each network's regret into missing information (full information
-minus Bayes) and learning error (Bayes minus network), on the same elections.
-"""
 import argparse
 import json
 import random

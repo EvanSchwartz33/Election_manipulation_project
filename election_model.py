@@ -1,29 +1,3 @@
-"""Train/test an MLP on synthetic approval elections and external gain labels.
-
-JSON from partner simulator: n_voters counts ordinary voters only.
-Label folder from make_labels.py: meta.json, ballots.npy, sincere.npy,
-and one gain array per voting rule. Only observable fields enter the MLP.
-
-Training objectives (--objective):
-  value           regress every ballot's gain over sincere voting (squared
-                  error); the output for her sincere ballot is fixed at 0,
-                  since its gain is 0 by definition
-  classification  Holliday et al.: a softmax over ballots, trained to put
-                  probability on the ballots that are optimal with full
-                  information, loss (1 - P(optimal set))^2
-
-Polls (--poll-fraction f, fixed for each model): she sees the total
-approvals of a fraction f of the other voters (round(f * n) of the n, halves
-rounded up), chosen at random from the election's ballots (rebuilt from
-final_counts; the simulator's live_counts is not used). f = 0 is no
-information and f = 1 is full information. Training polls are redrawn every
-epoch; validation and test polls are drawn once from --poll-seed, so every
-model with the same f is tested on the same polls.
-
-The policy plays the ballot with the highest score (predicted gain, or
-probability of being optimal). Metrics use the realized gain of that ballot
-over sincere voting.
-"""
 import argparse
 import json
 import math
@@ -56,10 +30,6 @@ def encode_inputs(election, poll, sincere, voter_scale=VOTER_SCALE):
 
 def load_dataset(path, labels_dir, rule, poll_fraction, poll_seed=0, voter_scale=VOTER_SCALE,
                  expected_candidates=None, expected_max_approvals=None):
-    """Returns (TensorDataset of inputs, gain labels and sincere ballot
-    columns, number of candidates, maximum approvals, voters). Each election
-    gets a poll of a poll_fraction of its voters, drawn with poll_seed; `voters` is what
-    redraw_polls needs to draw new ones."""
     if rule not in RULES:
         raise ValueError(f"Unknown rule: {rule}")
     with Path(path).open(encoding="utf-8") as f:
@@ -126,7 +96,6 @@ def load_dataset(path, labels_dir, rule, poll_fraction, poll_seed=0, voter_scale
 
 
 def redraw_polls(dataset, rows, voters, poll_fraction, rng, voter_scale=VOTER_SCALE):
-    """Give the elections in `rows` fresh polls of a poll_fraction of their voters, in place."""
     counts, intervals = voters
     c = intervals.shape[1]
     polls = draw_polls(counts[rows], poll_fraction, rng) @ intervals
@@ -152,8 +121,6 @@ class ElectionMLP(nn.Module):
 
 
 def ballot_scores(output, sincere, objective):
-    """What the policy ranks ballots by: predicted gain (value; her sincere
-    ballot fixed at 0) or probability of being optimal (classification)."""
     if objective == "value":
         return output.scatter(1, sincere[:, None], 0.0)
     return output.softmax(dim=1)
@@ -183,9 +150,6 @@ def train_epoch(model, loader, optimizer, device, objective):
 
 @torch.no_grad()
 def evaluate(model, loader, device, objective, ballots):
-    """Same evaluator for validation and independent testing. The policy
-    plays the highest-scoring ballot; metrics use its realized gain over
-    sincere voting. Returns the metrics and each example's realized gain."""
     model.eval()
     loss = absolute = 0.0
     gain, best, choice, sincere_ids = [], [], [], []
@@ -237,9 +201,6 @@ def get_device(name):
 def train(data_path, labels_dir, rule, widths, poll_fraction, objective="value", seeds=(42,),
           epochs=50, batch_size=64, lr=0.001, val_fraction=0.1, split_seed=42,
           poll_seed=0, output_dir="models", device="auto"):
-    """Train every width with every seed on one common train/validation
-    split, redrawing the training polls every epoch; retain each run's best
-    validation-loss checkpoint."""
     if not widths or min(widths) < 1 or epochs < 1 or batch_size < 1 or lr <= 0:
         raise ValueError("Widths, epochs, batch size and learning rate must be positive")
     if not 0 < val_fraction < 1:
@@ -316,12 +277,6 @@ SEED_METRICS = ("mean_gain", "mean_gain_manipulable", "deviation_rate", "benefic
 
 def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
          bayes_path=None, output_path=None, poll_seed=0):
-    """Evaluate saved checkpoints on a separate dataset; no parameter updates.
-    Each model is tested with polls of its own size, drawn from poll_seed, so
-    models with the same poll size see the same polls. Checkpoints that
-    differ only in seed are also summarised together. With output_path, each
-    model's realized gain in every test election is also saved, keyed by
-    checkpoint name, to the same path with .npz, for paired comparisons."""
     if batch_size < 1:
         raise ValueError("Batch size must be positive")
     if isinstance(model_paths, (str, Path)):
