@@ -319,14 +319,16 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
     """Evaluate saved checkpoints on a separate dataset; no parameter updates.
     Each model is tested with polls of its own size, drawn from poll_seed, so
     models with the same poll size see the same polls. Checkpoints that
-    differ only in seed are also summarised together."""
+    differ only in seed are also summarised together. With output_path, each
+    model's realized gain in every test election is also saved, keyed by
+    checkpoint name, to the same path with .npz, for paired comparisons."""
     if batch_size < 1:
         raise ValueError("Batch size must be positive")
     if isinstance(model_paths, (str, Path)):
         model_paths = [model_paths]
     dev = get_device(device)
     bayes = np.load(bayes_path) if bayes_path else None
-    datasets, baselines, models = {}, {}, []
+    datasets, baselines, models, gains = {}, {}, [], {}
     for path in model_paths:
         checkpoint = torch.load(path, map_location=dev, weights_only=True)
         if "rule" not in checkpoint or "max_approvals" not in checkpoint:
@@ -345,6 +347,7 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
         model.load_state_dict(checkpoint["model_state_dict"])
         metrics, gain = evaluate(model, DataLoader(dataset, batch_size=batch_size, shuffle=False),
                                  dev, objective, ballot_list(c, L))
+        gains[Path(path).stem] = gain
         result = {"model": str(path), "rule": rule, "objective": objective, "poll_fraction": f,
                   "test_poll_seed": poll_seed, "width": checkpoint["width"],
                   "seed": checkpoint["seed"], "test": metrics}
@@ -380,6 +383,7 @@ def test(model_paths, data_path, labels_dir, batch_size=64, device="auto",
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         Path(output_path).write_text(json.dumps(report, indent=2, allow_nan=False),
                                      encoding="utf-8")
+        np.savez(Path(output_path).with_suffix(".npz"), **gains)
     return report
 
 
